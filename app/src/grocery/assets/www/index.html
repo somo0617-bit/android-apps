@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>우리집 장보기 목록</title>
+<meta name="theme-color" content="#15803D">
+<meta name="description" content="예산 안에서 장보기 목록과 지출을 한 화면에 관리하는 앱. 남은 잔액과 예산 초과를 실시간으로 알려줍니다.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="우리집 장보기">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="우리집 장보기">
+<meta property="og:title" content="우리집 장보기 목록">
+<meta property="og:description" content="예산 안에서 장보기 목록과 지출을 한 화면에 관리하는 앱. 남은 잔액과 예산 초과를 실시간으로 알려줍니다.">
+<meta property="og:image" content="./og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="우리집 장보기 목록">
+<meta name="twitter:description" content="예산 안에서 장보기 목록과 지출을 한 화면에 관리하는 앱. 남은 잔액과 예산 초과를 실시간으로 알려줍니다.">
+<meta name="twitter:image" content="./og.png">
+<meta name="format-detection" content="telephone=no">
+
+<style>
+  :root {
+    --bg: #F6F8F5;
+    --card: #FFFFFF;
+    --soft: #EEF4EC;
+    --text: #1A2419;
+    --sub: #5C6B5B;
+    --border: #DCE5D8;
+    --green: #16A34A;
+    --green-dark: #15803D;
+    --green-soft: #DCFCE7;
+    --warn: #D97706;
+    --warn-soft: #FEF3C7;
+    --danger: #DC2626;
+    --danger-soft: #FEE2E2;
+    --shadow: 0 10px 26px rgba(22, 101, 52, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111612;
+      --card: #1A221C;
+      --soft: #232E25;
+      --text: #F2F7F2;
+      --sub: #9EB09E;
+      --border: #2C392E;
+      --green: #4ADE80;
+      --green-dark: #22C55E;
+      --green-soft: #143620;
+      --warn: #FBBF24;
+      --warn-soft: #3B2B10;
+      --danger: #F87171;
+      --danger-soft: #3D1717;
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 21px;
+  }
+  .budget-edit-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 760px) {
+    .grid {
+      grid-template-columns: 0.95fr 1.05fr;
+      align-items: start;
+    }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .receipt-card {
+    position: relative;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .receipt-card.over {
+    border-color: var(--danger);
+    background: linear-gradient(180deg, var(--danger-soft) 0%, var(--card) 58%);
+  }
+  .alert-banner {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--danger);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 10px 13px;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    animation: pulseWarn 1.6s infinite;
+  }
+  .receipt-card.over .alert-banner { display: flex; }
+  @keyframes pulseWarn {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.86; }
+  }
+  .remain-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sub);
+  }
+  .remain-won {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 33px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--green-dark);
+    margin: 2px 0 10px;
+  }
+  .receipt-card.over .remain-won {
+    color: var(--danger);
+  }
+  .bar-wrap {
+    margin-bottom: 12px;
+  }
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: var(--sub);
+  }
+  .bar {
+    height: 10px;
+    background: var(--soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--green);
+    border-radius: 999px;
+    transition: width 0.3s ease, background 0.2s ease;
+  }
+  .bar-fill.warn { background: var(--warn); }
+  .bar-fill.over { background: var(--danger); }
+  .summary-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .sum-box {
+    background: var(--soft);
+    border-radius: 12px;
+    padding: 9px 8px;
+    text-align: center;
+  }
+  .sum-box .lbl {
+    font-size: 11px;
+    color: var(--sub);
+    font-weight: 600;
+  }
+  .sum-box .val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+  .sec-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 17px;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .budget-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus { border-color: var(--green-dark); }
+  .btn {
+    border: none;
+    border-radius: 12px;
+    background: var(--green-dark);
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 11px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-sub {
+    background: var(--soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--soft);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip span {
+    color: var(--green-dark);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 430px;
+    overflow-y: auto;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: opacity 0.15s ease;
+  }
+  .item.checked {
+    opacity: 0.62;
+  }
+  .item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+  }
+  .chk {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 2px solid var(--green-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 900;
+    color: #FFFFFF;
+    background: var(--card);
+  }
+  .item.checked .chk {
+    background: var(--green-dark);
+  }
+  .item-name {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item.checked .item-name {
+    text-decoration: line-through;
+  }
+  .item-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .item-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .del-btn {
+    border: none;
+    background: transparent;
+    color: var(--sub);
+    font-size: 15px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+  .del-btn:hover { color: var(--danger); }
+  .empty {
+    text-align: center;
+    color: var(--sub);
+    font-size: 13px;
+    padding: 26px 12px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+  }
+  .list-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .list-actions button {
+    flex: 1;
+    font-size: 12px;
+    padding: 9px 10px;
+  }
+  .setup-overlay {
+    display: none;
+    margin-bottom: 12px;
+    background: var(--green-soft);
+    border: 1px solid var(--green-dark);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .setup-overlay.show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">🛒 <span>우리집 장보기 목록</span></div>
+    <button class="budget-edit-btn" id="toggleBudgetBtn" type="button">💰 예산 수정</button>
+  </div>
+
+  <div class="grid">
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <section class="card receipt-card" id="receiptCard">
+        <div class="alert-banner" id="alertBanner">
+          <span>🚨</span>
+          <span id="alertText">예산을 초과했어요!</span>
+        </div>
+
+        <div class="setup-overlay" id="budgetSetup">
+          <div style="font-size:13px; font-weight:800; margin-bottom:7px;">오늘 장보기 목표 예산을 입력하세요</div>
+          <div class="budget-box" style="margin-bottom:0;">
+            <input type="number" id="budgetInput" placeholder="예: 50000" min="1000" step="1000" inputmode="numeric">
+            <button class="btn" id="saveBudgetBtn" type="button">설정</button>
+          </div>
+        </div>
+
+        <div class="remain-label">남은 장보기 잔액</div>
+        <div class="remain-won" id="remainWon">50,000원</div>
+
+        <div class="bar-wrap">
+          <div class="bar-head">
+            <span id="usedText">예산의 0% 사용</span>
+            <span id="budgetText">목표 50,000원</span>
+          </div>
+          <div class="bar">
+            <div class="bar-fill" id="barFill"></div>
+          </div>
+        </div>
+
+        <div class="summary-row">
+          <div class="sum-box">
+            <div class="lbl">목표 예산</div>
+            <div class="val" id="sumBudget">50,000원</div>
+          </div>
+          <div class="sum-box">
+            <div class="lbl">목록 합계</div>
+            <div class="val" id="sumPlanned">0원</div>
+          </div>
+          <div class="sum-box">
+            <div class="lbl">담은 것</div>
+            <div class="val" id="sumChecked">0원</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="sec-title"><span>📝 살 품목 추가</span></h2>
+        <div class="chips">
+          <button class="chip" type="button" data-name="우유" data-price="3000">🥛 우유 <span>3,000</span></button>
+          <button class="chip" type="button" data-name="계란 1판" data-price="7500">🥚 계란 <span>7,500</span></button>
+          <button class="chip" type="button" data-name="채소 모음" data-price="6000">🥬 채소 <span>6,000</span></button>
+          <button class="chip" type="button" data-name="돼지고기" data-price="15000">🥩 고기 <span>15,000</span></button>
+          <button class="chip" type="button" data-name="라면 멀티팩" data-price="4500">🍜 라면 <span>4,500</span></button>
+        </div>
+
+        <form id="addForm">
+          <div class="form-row">
+            <input type="text" id="nameInput" placeholder="품목 이름 (예: 두부)" maxlength="30" required>
+            <input type="number" id="priceInput" placeholder="예상 가격 (원)" min="100" step="100" inputmode="numeric" required>
+          </div>
+          <button class="btn" type="submit" style="width:100%; padding:13px;">+ 목록에 추가하기</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 class="sec-title">
+        <span>🛍️ 장바구니 체크리스트</span>
+        <span id="countBadge" style="font-size:12px; color:var(--sub); font-family:'Pretendard'; font-weight:700;">0 / 0 담음</span>
+      </h2>
+      <div class="list" id="itemList"></div>
+      <div class="list-actions" id="listActions" style="display:none;">
+        <button class="btn btn-sub" id="clearCheckedBtn" type="button">체크한 항목 지우기</button>
+        <button class="btn btn-sub" id="clearAllBtn" type="button" style="color:var(--danger);">목록 전체 비우기</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function() {
+  const BUDGET_KEY = "gb_target_budget";
+  const ITEM_PREFIX = "gb_item_";
+
+  function getBudget() {
+    const raw = localStorage.getItem(BUDGET_KEY);
+    if (raw === null) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) && n >= 0 ? n : 50000;
+  }
+
+  function loadItems() {
+    const arr = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(ITEM_PREFIX)) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.name) arr.push({ key: k, ...obj });
+        } catch (e) {}
+      }
+    }
+    arr.sort((a, b) => (a.checked === b.checked ? (b.ts || 0) - (a.ts || 0) : a.checked ? 1 : -1));
+    return arr;
+  }
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString("ko-KR") + "원";
+  }
+
+  let confirmClearAll = false;
+
+  function render() {
+    const savedBudget = getBudget();
+    const setupEl = document.getElementById("budgetSetup");
+    if (savedBudget === null) {
+      setupEl.classList.add("show");
+    }
+    const budget = savedBudget === null ? 50000 : savedBudget;
+    const items = loadItems();
+
+    let planned = 0;
+    let checkedSum = 0;
+    let checkedCount = 0;
+    for (const it of items) {
+      const p = Number(it.price) || 0;
+      planned += p;
+      if (it.checked) {
+        checkedSum += p;
+        checkedCount++;
+      }
+    }
+
+    const remain = budget - planned;
+    const isOver = remain < 0;
+    const pct = budget > 0 ? Math.round((planned / budget) * 100) : (planned > 0 ? 100 : 0);
+
+    const card = document.getElementById("receiptCard");
+    card.classList.toggle("over", isOver);
+
+    if (isOver) {
+      document.getElementById("alertText").textContent = `예산을 ${fmt(Math.abs(remain))} 초과했어요!`;
+      document.getElementById("remainWon").textContent = `-${fmt(Math.abs(remain))}`;
+    } else {
+      document.getElementById("remainWon").textContent = fmt(remain);
+    }
+
+    document.getElementById("usedText").textContent = `예산의 ${pct}% 계획됨`;
+    document.getElementById("budgetText").textContent = `목표 ${fmt(budget)}`;
+    document.getElementById("sumBudget").textContent = fmt(budget);
+    document.getElementById("sumPlanned").textContent = fmt(planned);
+    document.getElementById("sumChecked").textContent = fmt(checkedSum);
+
+    const fill = document.getElementById("barFill");
+    fill.style.width = Math.min(100, pct) + "%";
+    fill.classList.remove("warn", "over");
+    if (isOver) fill.classList.add("over");
+    else if (pct >= 80) fill.classList.add("warn");
+
+    document.getElementById("countBadge").textContent = `${checkedCount} / ${items.length} 담음`;
+
+    const listEl = document.getElementById("itemList");
+    const actionsEl = document.getElementById("listActions");
+    if (items.length === 0) {
+      listEl.innerHTML = '<div class="empty">살 품목과 예상 가격을 적으면<br>자동으로 남은 잔액이 계산돼요!</div>';
+      actionsEl.style.display = "none";
+    } else {
+      actionsEl.style.display = "flex";
+      listEl.innerHTML = items.map(it => {
+        const safe = String(it.name).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+        return `
+          <div class="item ${it.checked ? 'checked' : ''}">
+            <div class="item-left" data-toggle="${it.key}">
+              <div class="chk">${it.checked ? '✓' : ''}</div>
+              <div class="item-name">${safe}</div>
+            </div>
+            <div class="item-right">
+              <span class="item-price">${fmt(it.price)}</span>
+              <button class="del-btn" type="button" data-del="${it.key}" aria-label="삭제">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+
+  function addItem(name, price) {
+    const clean = String(name || "").trim();
+    const num = Math.round(Number(price));
+    if (!clean || !num || num <= 0) return;
+    const key = ITEM_PREFIX + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    localStorage.setItem(key, JSON.stringify({ name: clean, price: num, checked: false, ts: Date.now() }));
+    confirmClearAll = false;
+    document.getElementById("clearAllBtn").textContent = "목록 전체 비우기";
+    render();
+  }
+
+  document.getElementById("toggleBudgetBtn").addEventListener("click", () => {
+    const el = document.getElementById("budgetSetup");
+    el.classList.toggle("show");
+    if (el.classList.contains("show")) {
+      const cur = getBudget();
+      if (cur !== null) document.getElementById("budgetInput").value = cur;
+      document.getElementById("budgetInput").focus();
+    }
+  });
+
+  document.getElementById("saveBudgetBtn").addEventListener("click", () => {
+    const val = Math.round(Number(document.getElementById("budgetInput").value));
+    if (!Number.isFinite(val) || val < 1000) return;
+    localStorage.setItem(BUDGET_KEY, String(val));
+    document.getElementById("budgetSetup").classList.remove("show");
+    render();
+  });
+
+  document.querySelectorAll(".chip").forEach(btn => {
+    btn.addEventListener("click", () => addItem(btn.dataset.name, btn.dataset.price));
+  });
+
+  document.getElementById("addForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const n = document.getElementById("nameInput");
+    const p = document.getElementById("priceInput");
+    addItem(n.value, p.value);
+    n.value = "";
+    p.value = "";
+  });
+
+  document.getElementById("itemList").addEventListener("click", e => {
+    const delBtn = e.target.closest("[data-del]");
+    if (delBtn) {
+      localStorage.removeItem(delBtn.dataset.del);
+      render();
+      return;
+    }
+    const tog = e.target.closest("[data-toggle]");
+    if (tog) {
+      const k = tog.dataset.toggle;
+      try {
+        const obj = JSON.parse(localStorage.getItem(k));
+        if (obj) {
+          obj.checked = !obj.checked;
+          localStorage.setItem(k, JSON.stringify(obj));
+          render();
+        }
+      } catch (err) {}
+    }
+  });
+
+  document.getElementById("clearCheckedBtn").addEventListener("click", () => {
+    for (const it of loadItems()) {
+      if (it.checked) localStorage.removeItem(it.key);
+    }
+    render();
+  });
+
+  document.getElementById("clearAllBtn").addEventListener("click", () => {
+    const btn = document.getElementById("clearAllBtn");
+    if (!confirmClearAll) {
+      confirmClearAll = true;
+      btn.textContent = "한 번 더 누르면 전체 삭제!";
+      return;
+    }
+    for (const it of loadItems()) {
+      localStorage.removeItem(it.key);
+    }
+    confirmClearAll = false;
+    btn.textContent = "목록 전체 비우기";
+    render();
+  });
+
+  render();
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>

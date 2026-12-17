@@ -1,0 +1,97 @@
+plugins {
+    id 'com.android.application'
+}
+
+// ── 서명 설정 ───────────────────────────────────────────────────────────────
+// 키스토어는 저장소에 포함하지 않는다. CI 에서는 아래 환경변수로 경로와 암호를 주입한다.
+//   KEYSTORE_PATH / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD
+def ksPath = System.getenv('KEYSTORE_PATH') ?: 'keystore/release.jks'
+def ksFile = file(ksPath)
+def hasKeystore = ksFile.exists()
+def ksPassword = System.getenv('KEYSTORE_PASSWORD') ?: ''
+def ksAlias = System.getenv('KEY_ALIAS') ?: 'appstudio'
+def ksKeyPassword = System.getenv('KEY_PASSWORD') ?: ksPassword
+
+android {
+    namespace 'com.appstudio.webapp'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+        resValue 'string', 'app_name', 'Mobile App'
+        resValue 'color', 'brand', '#1F2937'
+    }
+
+    flavorDimensions 'app'
+
+    productFlavors {
+        // 치킨 저금통
+        piggy {
+            dimension 'app'
+            applicationId 'com.app.chickenpiggy'
+            versionCode 1
+            versionName '1.0.0'
+            resValue 'string', 'app_name', '치킨 저금통'
+            resValue 'color', 'brand', '#EA580C'
+        }
+        // 우리집 장보기 목록
+        grocery {
+            dimension 'app'
+            applicationId 'com.app.grocerybudget'
+            versionCode 1
+            versionName '1.0.0'
+            resValue 'string', 'app_name', '우리집 장보기'
+            resValue 'color', 'brand', '#15803D'
+        }
+        // 우리 가족 건강관리
+        health {
+            dimension 'app'
+            applicationId 'com.app.familyhealth'
+            versionCode 1
+            versionName '1.0.0'
+            resValue 'string', 'app_name', '가족 건강관리'
+            resValue 'color', 'brand', '#0284C7'
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (hasKeystore) {
+                storeFile ksFile
+                storePassword ksPassword
+                keyAlias ksAlias
+                keyPassword ksKeyPassword
+                v1SigningEnabled true
+                v2SigningEnabled true
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+        }
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasKeystore) {
+                signingConfig signingConfigs.release
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

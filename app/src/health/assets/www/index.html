@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>우리 가족 건강관리</title>
+<meta name="theme-color" content="#0284C7">
+<meta name="description" content="가족별 약 복용·혈압·혈당·걸음 수를 하루 단위로 체크하는 건강 기록 앱. 연속 달성일과 함께 오늘 챙길 것을 보여줍니다.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="건강관리">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="건강관리">
+<meta property="og:title" content="우리 가족 건강관리">
+<meta property="og:description" content="가족별 약 복용·혈압·혈당·걸음 수를 하루 단위로 체크하는 건강 기록 앱. 연속 달성일과 함께 오늘 챙길 것을 보여줍니다.">
+<meta property="og:image" content="./og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="우리 가족 건강관리">
+<meta name="twitter:description" content="가족별 약 복용·혈압·혈당·걸음 수를 하루 단위로 체크하는 건강 기록 앱. 연속 달성일과 함께 오늘 챙길 것을 보여줍니다.">
+<meta name="twitter:image" content="./og.png">
+<meta name="format-detection" content="telephone=no">
+
+<style>
+  :root {
+    --bg: #F2F7FB;
+    --card: #FFFFFF;
+    --soft: #E8F1FA;
+    --text: #142230;
+    --sub: #586B7D;
+    --border: #D4E2F0;
+    --blue: #0284C7;
+    --blue-soft: #E0F2FE;
+    --teal: #0D9488;
+    --teal-soft: #CCFBF1;
+    --orange: #EA580C;
+    --orange-soft: #FFEDD5;
+    --shadow: 0 10px 26px rgba(2, 132, 199, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0E151C;
+      --card: #16202B;
+      --soft: #1F2D3B;
+      --text: #F0F6FC;
+      --sub: #9BB0C4;
+      --border: #283A4B;
+      --blue: #38BDF8;
+      --blue-soft: #0F2E42;
+      --teal: #2DD4BF;
+      --teal-soft: #123833;
+      --orange: #FB923C;
+      --orange-soft: #3B2312;
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .brand {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 21px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .streak-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--orange-soft);
+    color: var(--orange);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--sub);
+    border-radius: 16px;
+    padding: 11px 8px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+  .tab.active {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+    color: var(--blue);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .sec-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 18px;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .med-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .med-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border: 2px solid var(--border);
+    background: var(--soft);
+    color: var(--text);
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .med-btn.done {
+    border-color: var(--teal);
+    background: var(--teal-soft);
+  }
+  .med-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .med-chk {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    border: 2px solid var(--teal);
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 900;
+    color: #FFFFFF;
+  }
+  .med-btn.done .med-chk {
+    background: var(--teal);
+  }
+  .med-status {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sub);
+  }
+  .med-btn.done .med-status {
+    color: var(--teal);
+  }
+  .water-box {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+  .cup-wrap {
+    position: relative;
+    width: 96px;
+    height: 128px;
+    border: 3px solid var(--blue);
+    border-top: none;
+    border-radius: 0 0 22px 22px;
+    background: var(--soft);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .cup-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0%;
+    background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+    transition: height 0.4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .cup-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 15px;
+    z-index: 2;
+    text-shadow: 0 1px 4px rgba(255,255,255,0.7);
+  }
+  .water-info {
+    flex: 1;
+  }
+  .water-ml {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--blue);
+    line-height: 1.15;
+  }
+  .water-sub {
+    font-size: 13px;
+    color: var(--sub);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .water-btns {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .drink-btn {
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0284C7, #0369A1);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 14px 16px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+  }
+  .drink-btn:active { transform: scale(0.98); }
+  .undo-btn {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--soft);
+    color: var(--sub);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 14px;
+    cursor: pointer;
+  }
+  .week-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .day-cell {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .day-cell.ok {
+    background: var(--teal-soft);
+    border-color: var(--teal);
+  }
+  .day-lbl {
+    font-size: 11px;
+    color: var(--sub);
+    font-weight: 700;
+  }
+  .day-mark {
+    font-size: 16px;
+    margin-top: 3px;
+  }
+  .family-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .fam-card {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .fam-name {
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .fam-stat {
+    font-size: 12px;
+    color: var(--sub);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">💊 <span>우리 가족 건강관리</span></div>
+    <div class="streak-pill" id="streakBadge">🔥 0일 연속 달성</div>
+  </div>
+
+  <div class="tabs" id="profileTabs">
+    <button class="tab active" type="button" data-p="me">🙋 나</button>
+    <button class="tab" type="button" data-p="mom">👩 어머니</button>
+    <button class="tab" type="button" data-p="dad">👴 아버지</button>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2 class="sec-title">
+        <span>💊 오늘 약 복용</span>
+        <span id="medCount" style="font-size:13px; color:var(--teal); font-family:'Pretendard';">0 / 3 완료</span>
+      </h2>
+      <div class="med-list">
+        <button class="med-btn" type="button" data-slot="morning">
+          <span class="med-left"><span class="med-chk"></span><span>🌅 아침 약</span></span>
+          <span class="med-status">미복용</span>
+        </button>
+        <button class="med-btn" type="button" data-slot="lunch">
+          <span class="med-chk"></span><span>☀️ 점심 약</span></span>
+          <span class="med-status">미복용</span>
+        </button>
+        <button class="med-btn" type="button" data-slot="dinner">
+          <span class="med-chk"></span><span>🌙 저녁 약</span></span>
+          <span class="med-status">미복용</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="sec-title">
+        <span>💧 오늘 물 마시기</span>
+        <span style="font-size:12px; color:var(--sub); font-family:'Pretendard'; font-weight:700;">목표 2,000ml (8컵)</span>
+      </h2>
+      <div class="water-box">
+        <div class="cup-wrap">
+          <div class="cup-fill" id="cupFill"></div>
+          <div class="cup-text">
+            <span id="cupPct">0%</span>
+          </div>
+        </div>
+        <div class="water-info">
+          <div class="water-ml" id="waterMl">0ml</div>
+          <div class="water-sub" id="waterSub">목표까지 8컵 남았어요</div>
+        </div>
+      </div>
+      <div class="water-btns">
+        <button class="drink-btn" id="drinkBtn" type="button">💧 물 250ml 마심 (+1컵)</button>
+        <button class="undo-btn" id="undoWaterBtn" type="button">-250ml</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px;">
+    <h2 class="sec-title">
+      <span>📅 최근 7일 달성 기록</span>
+      <span style="font-size:12px; color:var(--sub); font-family:'Pretendard'; font-weight:600;">약 3회 모두 챙기면 달성!</span>
+    </h2>
+    <div class="week-row" id="weekRow"></div>
+
+    <h3 style="font-size:14px; font-weight:800; margin:16px 0 6px; color:var(--sub);">👨‍👩‍👦 오늘 우리 가족 현황</h3>
+    <div class="family-summary" id="familySummary"></div>
+  </section>
+</div>
+
+<script>
+(function() {
+  const PROFILES = [
+    { id: "me", label: "🙋 나" },
+    { id: "mom", label: "👩 어머니" },
+    { id: "dad", label: "👴 아버지" }
+  ];
+  const GOAL_ML = 2000;
+  let currentProfile = sessionStorage.getItem("fh_profile") || "me";
+
+  function dateKey(offsetDays) {
+    const d = new Date();
+    d.setDate(d.getDate() + (offsetDays || 0));
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function storageKey(profile, dStr) {
+    return `fh_log_${profile}_${dStr}`;
+  }
+
+  function readDay(profile, dStr) {
+    try {
+      const raw = localStorage.getItem(storageKey(profile, dStr));
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    return { morning: false, lunch: false, dinner: false, water: 0 };
+  }
+
+  function writeDay(profile, dStr, obj) {
+    localStorage.setItem(storageKey(profile, dStr), JSON.stringify(obj));
+  }
+
+  function isDayAchieved(obj) {
+    return Boolean(obj.morning && obj.lunch && obj.dinner);
+  }
+
+  function calcStreak(profile) {
+    let streak = 0;
+    const today = readDay(profile, dateKey(0));
+    const startOffset = isDayAchieved(today) ? 0 : -1;
+    for (let i = startOffset; i >= -365; i--) {
+      const d = readDay(profile, dateKey(i));
+      if (isDayAchieved(d)) streak++;
+      else break;
+    }
+    return streak;
+  }
+
+  function render() {
+    document.querySelectorAll(".tab").forEach(t => {
+      t.classList.toggle("active", t.dataset.p === currentProfile);
+    });
+
+    const todayStr = dateKey(0);
+    const data = readDay(currentProfile, todayStr);
+
+    const streak = calcStreak(currentProfile);
+    document.getElementById("streakBadge").textContent = `🔥 ${streak}일 연속 달성`;
+
+    let doneCnt = 0;
+    document.querySelectorAll(".med-btn").forEach(btn => {
+      const slot = btn.dataset.slot;
+      const ok = Boolean(data[slot]);
+      if (ok) doneCnt++;
+      btn.classList.toggle("done", ok);
+      btn.querySelector(".med-chk").textContent = ok ? "✓" : "";
+      btn.querySelector(".med-status").textContent = ok ? "복용 완료" : "미복용";
+    });
+    document.getElementById("medCount").textContent = `${doneCnt} / 3 완료`;
+
+    const water = Number(data.water) || 0;
+    const pct = Math.min(100, Math.round((water / GOAL_ML) * 100));
+    const cups = Math.round(water / 250);
+    const leftCups = Math.max(0, 8 - cups);
+
+    document.getElementById("cupFill").style.height = pct + "%";
+    document.getElementById("cupPct").textContent = pct + "%";
+    document.getElementById("waterMl").textContent = `${water.toLocaleString("ko-KR")}ml`;
+    document.getElementById("waterSub").textContent =
+      leftCups > 0 ? `목표까지 ${leftCups}컵 (${(leftCups * 250).toLocaleString()}ml) 남았어요` : "오늘 물 목표 달성! 🎉";
+
+    const weekEl = document.getElementById("weekRow");
+    const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
+    let weekHtml = "";
+    for (let i = -6; i <= 0; i++) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() + i);
+      const dStr = dateKey(i);
+      const dObj = readDay(currentProfile, dStr);
+      const ok = isDayAchieved(dObj);
+      const any = dObj.morning || dObj.lunch || dObj.dinner || (dObj.water > 0);
+      weekHtml += `
+        <div class="day-cell ${ok ? 'ok' : ''}">
+          <div class="day-lbl">${i === 0 ? '오늘' : dayNames[dt.getDay()]}</div>
+          <div class="day-mark">${ok ? '🏅' : (any ? '💊' : '·')}</div>
+        </div>
+      `;
+    }
+    weekEl.innerHTML = weekHtml;
+
+    const famEl = document.getElementById("familySummary");
+    famEl.innerHTML = PROFILES.map(p => {
+      const d = readDay(p.id, todayStr);
+      const m = (d.morning ? 1 : 0) + (d.lunch ? 1 : 0) + (d.dinner ? 1 : 0);
+      return `
+        <div class="fam-card">
+          <div class="fam-name">${p.label}</div>
+          <div class="fam-stat">약 ${m}/3 · 물 ${d.water || 0}ml</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  document.getElementById("profileTabs").addEventListener("click", e => {
+    const tab = e.target.closest(".tab");
+    if (!tab) return;
+    currentProfile = tab.dataset.p;
+    sessionStorage.setItem("fh_profile", currentProfile);
+    render();
+  });
+
+  document.querySelectorAll(".med-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const dStr = dateKey(0);
+      const data = readDay(currentProfile, dStr);
+      data[btn.dataset.slot] = !data[btn.dataset.slot];
+      writeDay(currentProfile, dStr, data);
+      render();
+    });
+  });
+
+  document.getElementById("drinkBtn").addEventListener("click", () => {
+    const dStr = dateKey(0);
+    const data = readDay(currentProfile, dStr);
+    data.water = (Number(data.water) || 0) + 250;
+    writeDay(currentProfile, dStr, data);
+    render();
+  });
+
+  document.getElementById("undoWaterBtn").addEventListener("click", () => {
+    const dStr = dateKey(0);
+    const data = readDay(currentProfile, dStr);
+    data.water = Math.max(0, (Number(data.water) || 0) - 250);
+    writeDay(currentProfile, dStr, data);
+    render();
+  });
+
+  render();
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>

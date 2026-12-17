@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>치킨 저금통 · 무지출 챌린지</title>
+<meta name="theme-color" content="#EA580C">
+<meta name="description" content="무지출로 참은 돈이 치킨 몇 마리인지 세어 주는 저금통 앱. 하루 기록만 남기면 총액과 치킨 마리 수가 바로 보입니다.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="치킨 저금통">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="치킨 저금통">
+<meta property="og:title" content="치킨 저금통 · 무지출 챌린지">
+<meta property="og:description" content="무지출로 참은 돈이 치킨 몇 마리인지 세어 주는 저금통 앱. 하루 기록만 남기면 총액과 치킨 마리 수가 바로 보입니다.">
+<meta property="og:image" content="./og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="치킨 저금통 · 무지출 챌린지">
+<meta name="twitter:description" content="무지출로 참은 돈이 치킨 몇 마리인지 세어 주는 저금통 앱. 하루 기록만 남기면 총액과 치킨 마리 수가 바로 보입니다.">
+<meta name="twitter:image" content="./og.png">
+<meta name="format-detection" content="telephone=no">
+
+<style>
+  :root {
+    --bg: #FFF9F0;
+    --bg-card: #FFFFFF;
+    --bg-soft: #FEF3DF;
+    --bg-chip: #FDE8C8;
+    --text: #2D1E12;
+    --text-sub: #7C634E;
+    --border: #F2DFC2;
+    --accent: #EA580C;
+    --accent-2: #F59E0B;
+    --accent-soft: #FFEDD5;
+    --green: #15803D;
+    --green-soft: #DCFCE7;
+    --danger: #DC2626;
+    --shadow: 0 10px 28px rgba(146, 64, 14, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17120E;
+      --bg-card: #221B15;
+      --bg-soft: #2D231A;
+      --bg-chip: #3B2D20;
+      --text: #FFF7ED;
+      --text-sub: #C7B29E;
+      --border: #3D2F23;
+      --accent: #FB923C;
+      --accent-2: #FBBF24;
+      --accent-soft: #3D2414;
+      --green: #4ADE80;
+      --green-soft: #143320;
+      --danger: #F87171;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 21px;
+    letter-spacing: -0.02em;
+  }
+  .price-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    cursor: pointer;
+  }
+  .price-pill strong {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 760px) {
+    .grid {
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: start;
+    }
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .hero-card {
+    background: linear-gradient(145deg, var(--bg-card) 0%, var(--bg-soft) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .hero-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    margin-bottom: 4px;
+  }
+  .total-won {
+    font-family: 'JetBrains Mono', 'Pretendard', sans-serif;
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .chicken-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 8px 13px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 16px;
+    box-shadow: 0 6px 16px rgba(234, 88, 12, 0.28);
+  }
+  .chicken-badge .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+  }
+  .piggy-stage {
+    position: relative;
+    width: 102px;
+    height: 102px;
+    flex-shrink: 0;
+  }
+  .piggy-svg {
+    width: 102px;
+    height: 102px;
+    transition: transform 0.22s cubic-bezier(.34,1.56,.64,1);
+  }
+  .piggy-svg.bump {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  .coin-drop {
+    position: absolute;
+    left: 50%;
+    top: -6px;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #FDE047, #D97706);
+    border: 2px solid #92400E;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .coin-drop.anim {
+    animation: dropCoin 0.55s ease-in forwards;
+  }
+  @keyframes dropCoin {
+    0% { opacity: 1; transform: translateY(-18px) scale(0.9); }
+    70% { opacity: 1; transform: translateY(20px) scale(1.05); }
+    100% { opacity: 0; transform: translateY(34px) scale(0.5); }
+  }
+  .progress-wrap {
+    margin-top: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 13px;
+  }
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 7px;
+  }
+  .progress-bar {
+    height: 10px;
+    background: var(--bg-chip);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .chicken-shelf {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 10px;
+    font-size: 18px;
+    min-height: 24px;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stat-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-sub);
+    font-weight: 600;
+  }
+  .stat-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 800;
+    margin-top: 3px;
+  }
+  .sec-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 17px;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 14px;
+  }
+  .preset-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 8px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .preset-btn:active { transform: scale(0.96); }
+  .preset-btn span.won {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 13px;
+    padding: 12px 13px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus {
+    border-color: var(--accent);
+  }
+  .add-btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent) 0%, #D97706 100%);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 13px 16px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(234, 88, 12, 0.25);
+  }
+  .add-btn:active { transform: scale(0.985); }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 440px;
+    overflow-y: auto;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .item-left {
+    min-width: 0;
+  }
+  .item-name {
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-date {
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+  .item-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .item-won {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--green);
+  }
+  .del-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 15px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+  .del-btn:hover { color: var(--danger); background: var(--bg-card); }
+  .empty {
+    text-align: center;
+    color: var(--text-sub);
+    font-size: 13px;
+    padding: 26px 12px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+  }
+  .modal-back {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-back.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 340px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .modal-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .price-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .p-opt {
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .p-opt.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: #1F1711;
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 60;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <span style="font-size:24px;">🐷</span>
+      <span class="brand-title">치킨 저금통</span>
+    </div>
+    <button class="price-pill" id="priceBtn" type="button">
+      🍗 1마리 기준 <strong id="priceLabel">20,000원</strong> ▾
+    </button>
+  </div>
+
+  <div class="grid">
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <section class="card hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">오늘까지 참아서 모은 돈</div>
+            <div class="total-won" id="totalWon">0원</div>
+            <div class="chicken-badge">
+              <span>🍗 치킨</span>
+              <span class="num" id="chickenCount">0.00</span>
+              <span>마리</span>
+            </div>
+          </div>
+          <div class="piggy-stage">
+            <div class="coin-drop" id="coinDrop"></div>
+            <svg class="piggy-svg" id="piggySvg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="60" cy="104" rx="34" ry="6" fill="rgba(146,64,14,0.14)"/>
+              <rect x="34" y="84" width="12" height="16" rx="5" fill="#F59E0B"/>
+              <rect x="74" y="84" width="12" height="16" rx="5" fill="#F59E0B"/>
+              <path d="M96 56C104 52 108 44 102 40C97 37 94 45 99 48" stroke="#D97706" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="60" cy="64" rx="38" ry="30" fill="#FBBF24" stroke="#B45309" stroke-width="3"/>
+              <path d="M40 36L31 21L49 30Z" fill="#F59E0B" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M72 34L82 20L84 37Z" fill="#F59E0B" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="49" y="37" width="22" height="5" rx="2.5" fill="#78350F"/>
+              <ellipse cx="26" cy="66" rx="11" ry="13" fill="#FCD34D" stroke="#B45309" stroke-width="2.5"/>
+              <circle cx="23" cy="63" r="2.2" fill="#78350F"/>
+              <circle cx="29" cy="63" r="2.2" fill="#78350F"/>
+              <circle cx="42" cy="54" r="3.4" fill="#2D1E12"/>
+              <circle cx="43.2" cy="52.8" r="1.1" fill="#FFFFFF"/>
+              <ellipse cx="51" cy="65" rx="5" ry="3" fill="#FB7185" opacity="0.55"/>
+              <text x="64" y="71" font-size="18" font-weight="900" fill="#92400E" font-family="sans-serif">₩</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-head">
+            <span id="nextText">다음 치킨 1마리까지 20,000원</span>
+            <span id="nextPct" style="color:var(--accent); font-family:'JetBrains Mono',monospace;">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="chicken-shelf" id="chickenShelf"></div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">오늘 절약</div>
+            <div class="stat-val" id="todayWon">0원</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">이번 달</div>
+            <div class="stat-val" id="monthWon">0원</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">참은 횟수</div>
+            <div class="stat-val" id="countTotal">0회</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="sec-title"><span>⚡ 1초 참기 기록</span><span style="font-size:12px; color:var(--text-sub); font-family:'Pretendard'; font-weight:600;">누르면 바로 저금!</span></h2>
+        <div class="presets">
+          <button class="preset-btn" type="button" data-name="☕ 카페 커피 참기" data-amount="4500">☕ 커피 <span class="won">4,500</span></button>
+          <button class="preset-btn" type="button" data-name="🚕 택시 대신 걷기" data-amount="8000">🚕 택시 <span class="won">8,000</span></button>
+          <button class="preset-btn" type="button" data-name="🍱 편의점·간식 참기" data-amount="6000">🍱 간식 <span class="won">6,000</span></button>
+          <button class="preset-btn" type="button" data-name="🛵 배달음식 참기" data-amount="18000">🛵 배달 <span class="won">18,000</span></button>
+          <button class="preset-btn" type="button" data-name="🍺 야식·술 참기" data-amount="25000">🍺 야식 <span class="won">25,000</span></button>
+          <button class="preset-btn" type="button" data-name="🛍️ 충동쇼핑 참기" data-amount="30000">🛍️ 쇼핑 <span class="won">30,000</span></button>
+        </div>
+
+        <form id="customForm">
+          <div class="form-row">
+            <input type="text" id="itemInput" placeholder="참은 항목 (예: 아메리카노)" maxlength="32" required>
+            <input type="number" id="amountInput" placeholder="금액 (원)" min="100" step="100" inputmode="numeric" required>
+          </div>
+          <button class="add-btn" type="submit">🐷 저금통에 넣기</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 class="sec-title">
+        <span>📒 내가 참은 내역</span>
+        <span id="listCount" style="font-size:12px; color:var(--text-sub); font-family:'Pretendard'; font-weight:600;">0건</span>
+      </h2>
+      <div class="list" id="entryList"></div>
+    </section>
+  </div>
+</div>
+
+<div class="modal-back" id="priceModal">
+  <div class="modal">
+    <div class="modal-title">🍗 치킨 1마리 기준 금액</div>
+    <div style="font-size:13px; color:var(--text-sub);">환산 기준 금액을 고르거나 직접 입력하세요.</div>
+    <div class="price-grid">
+      <button class="p-opt" type="button" data-price="18000">18,000원</button>
+      <button class="p-opt" type="button" data-price="20000">20,000원</button>
+      <button class="p-opt" type="button" data-price="22000">22,000원</button>
+      <button class="p-opt" type="button" data-price="25000">25,000원</button>
+    </div>
+    <button class="add-btn" id="closeModal" type="button" style="padding:10px;">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const ENTRY_PREFIX = "nsp_entry_";
+  const PRICE_KEY = "nsp_chicken_price";
+
+  function getChickenPrice() {
+    const v = Number(localStorage.getItem(PRICE_KEY));
+    return (v && v >= 5000) ? v : 20000;
+  }
+
+  function loadEntries() {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(ENTRY_PREFIX)) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && typeof obj.amount === "number") {
+            items.push({ key: k, ...obj });
+          }
+        } catch (e) {}
+      }
+    }
+    items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return items;
+  }
+
+  function fmtWon(n) {
+    return Math.round(n).toLocaleString("ko-KR") + "원";
+  }
+
+  function playCoinSound() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(1180, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1760, ctx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.14, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.23);
+    } catch (e) {}
+  }
+
+  function triggerAnimation() {
+    const coin = document.getElementById("coinDrop");
+    const pig = document.getElementById("piggySvg");
+    coin.classList.remove("anim");
+    pig.classList.remove("bump");
+    void coin.offsetWidth;
+    coin.classList.add("anim");
+    pig.classList.add("bump");
+    setTimeout(() => pig.classList.remove("bump"), 250);
+    playCoinSound();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function getTodayStr(d) {
+    const dt = d ? new Date(d) : new Date();
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const day = String(dt.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function render() {
+    const entries = loadEntries();
+    const chickenPrice = getChickenPrice();
+    document.getElementById("priceLabel").textContent = fmtWon(chickenPrice);
+
+    const todayStr = getTodayStr();
+    const monthStr = todayStr.slice(0, 7);
+
+    let total = 0, todaySum = 0, monthSum = 0;
+    for (const e of entries) {
+      total += e.amount;
+      const dStr = getTodayStr(e.ts);
+      if (dStr === todayStr) todaySum += e.amount;
+      if (dStr.slice(0, 7) === monthStr) monthSum += e.amount;
+    }
+
+    const chickens = total / chickenPrice;
+    const wholeChickens = Math.floor(chickens);
+    const remainder = total % chickenPrice;
+    const pct = Math.min(100, Math.round((remainder / chickenPrice) * 100));
+    const leftToNext = chickenPrice - remainder;
+
+    document.getElementById("totalWon").textContent = fmtWon(total);
+    document.getElementById("chickenCount").textContent = chickens.toFixed(2);
+    document.getElementById("todayWon").textContent = fmtWon(todaySum);
+    document.getElementById("monthWon").textContent = fmtWon(monthSum);
+    document.getElementById("countTotal").textContent = entries.length + "회";
+    document.getElementById("listCount").textContent = entries.length + "건";
+
+    document.getElementById("nextText").textContent =
+      wholeChickens > 0
+        ? `다음 ${wholeChickens + 1}마리째까지 ${fmtWon(leftToNext)}`
+        : `첫 치킨 1마리까지 ${fmtWon(leftToNext)}`;
+    document.getElementById("nextPct").textContent = pct + "%";
+    document.getElementById("progressFill").style.width = pct + "%";
+
+    const shelf = document.getElementById("chickenShelf");
+    if (wholeChickens === 0) {
+      shelf.innerHTML = '<span style="font-size:12px; color:var(--text-sub);">첫 치킨 1마리를 모으면 🍗 아이콘이 쌓여요!</span>';
+    } else {
+      const showCount = Math.min(wholeChickens, 24);
+      shelf.textContent = "🍗".repeat(showCount) + (wholeChickens > 24 ? ` +${wholeChickens - 24}` : "");
+    }
+
+    const listEl = document.getElementById("entryList");
+    if (entries.length === 0) {
+      listEl.innerHTML = '<div class="empty">아직 참은 기록이 없어요.<br>왼쪽 빠른 버튼이나 입력창에 첫 절약을 적어보세요!</div>';
+    } else {
+      listEl.innerHTML = entries.map(e => {
+        const dt = new Date(e.ts);
+        const dateLabel = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+        const safeName = String(e.name).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+        return `
+          <div class="item">
+            <div class="item-left">
+              <div class="item-name">${safeName}</div>
+              <div class="item-date">${dateLabel}</div>
+            </div>
+            <div class="item-right">
+              <span class="item-won">+${fmtWon(e.amount)}</span>
+              <button class="del-btn" type="button" data-key="${e.key}" aria-label="삭제">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".p-opt").forEach(btn => {
+      btn.classList.toggle("active", Number(btn.dataset.price) === chickenPrice);
+    });
+  }
+
+  function addEntry(name, amount) {
+    const cleanName = String(name || "").trim();
+    const num = Math.round(Number(amount));
+    if (!cleanName || !num || num <= 0) return;
+    const ts = Date.now();
+    const key = ENTRY_PREFIX + ts + "_" + Math.random().toString(36).slice(2, 6);
+    localStorage.setItem(key, JSON.stringify({ name: cleanName, amount: num, ts }));
+    triggerAnimation();
+    showToast(`🐷 +${fmtWon(num)} 저금통에 쏙!`);
+    render();
+  }
+
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      addEntry(btn.dataset.name, Number(btn.dataset.amount));
+    });
+  });
+
+  document.getElementById("customForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const nameEl = document.getElementById("itemInput");
+    const amtEl = document.getElementById("amountInput");
+    addEntry(nameEl.value, amtEl.value);
+    nameEl.value = "";
+    amtEl.value = "";
+  });
+
+  document.getElementById("entryList").addEventListener("click", e => {
+    const btn = e.target.closest(".del-btn");
+    if (!btn) return;
+    localStorage.removeItem(btn.dataset.key);
+    showToast("기록을 지웠어요");
+    render();
+  });
+
+  const modal = document.getElementById("priceModal");
+  document.getElementById("priceBtn").addEventListener("click", () => modal.classList.add("open"));
+  document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+  modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("open"); });
+  document.querySelectorAll(".p-opt").forEach(btn => {
+    btn.addEventListener("click", () => {
+      localStorage.setItem(PRICE_KEY, btn.dataset.price);
+      modal.classList.remove("open");
+      showToast(`🍗 치킨 기준 ${fmtWon(Number(btn.dataset.price))}으로 바꿨어요`);
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>
