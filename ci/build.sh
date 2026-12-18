@@ -17,7 +17,7 @@ mkdir -p keystore
 printf '%s' "$KEYSTORE_BASE64" | base64 -d > keystore/release.jks
 ls -l keystore/release.jks
 
-export KEYSTORE_PATH="keystore/release.jks"
+export KEYSTORE_PATH="$(pwd)/keystore/release.jks"
 export KEYSTORE_PASSWORD="${KEYSTORE_PASSWORD:?KEYSTORE_PASSWORD missing}"
 export KEY_ALIAS="${KEY_ALIAS:-appstudio}"
 export KEY_PASSWORD="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
@@ -40,14 +40,16 @@ mkdir -p out
 echo "== outputs tree"
 find app/build/outputs -type f \( -name '*.apk' -o -name '*.aab' \) | sort
 
-pick() { find "$1" -type f -name "$2" | sort -V | tail -1; }
+pick_apk() { find "$1" -type f -name '*.apk' ! -name '*-unsigned.apk' | sort | tail -1; }
+pick_aab() { find "$1" -type f -name '*.aab' | sort | tail -1; }
 
-cp "$(pick app/build/outputs/apk/piggy .apk)"   out/chicken-piggy.apk
-cp "$(pick app/build/outputs/apk/grocery .apk)" out/grocery-budget.apk
-cp "$(pick app/build/outputs/apk/health .apk)"  out/family-health.apk
-cp "$(pick app/build/outputs/bundle/piggyRelease .aab)"   out/chicken-piggy.aab
-cp "$(pick app/build/outputs/bundle/groceryRelease .aab)" out/grocery-budget.aab
-cp "$(pick app/build/outputs/bundle/healthRelease .aab)"  out/family-health.aab
+cp "$(pick_apk app/build/outputs/apk/piggy)"   out/chicken-piggy.apk
+cp "$(pick_apk app/build/outputs/apk/grocery)" out/grocery-budget.apk
+cp "$(pick_apk app/build/outputs/apk/health)"  out/family-health.apk
+cp "$(pick_aab app/build/outputs/bundle/piggyRelease)"   out/chicken-piggy.aab
+cp "$(pick_aab app/build/outputs/bundle/groceryRelease)" out/grocery-budget.aab
+cp "$(pick_aab app/build/outputs/bundle/healthRelease)"  out/family-health.aab
+test -s out/chicken-piggy.apk && test -s out/grocery-budget.apk && test -s out/family-health.apk
 ls -l out
 
 # 서명 검증

@@ -7,7 +7,8 @@ plugins {
 //   KEYSTORE_PATH / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD
 def ksPath = System.getenv('KEYSTORE_PATH') ?: 'keystore/release.jks'
 def ksFile = file(ksPath)
-def hasKeystore = ksFile.exists()
+def ksExists = ksPath ? ksFile.exists() : false
+def hasKeystore = ksExists
 def ksPassword = System.getenv('KEYSTORE_PASSWORD') ?: ''
 def ksAlias = System.getenv('KEY_ALIAS') ?: 'appstudio'
 def ksKeyPassword = System.getenv('KEY_PASSWORD') ?: ksPassword
