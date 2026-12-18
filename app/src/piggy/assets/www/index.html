@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>치킨 저금통 · 무지출 챌린지</title>
 <meta name="theme-color" content="#EA580C">
-<meta name="description" content="무지출로 참은 돈이 치킨 몇 마리인지 세어 주는 저금통 앱. 하루 기록만 남기면 총액과 치킨 마리 수가 바로 보입니다.">
+<meta name="description" content="무지출로 참은 돈이 치킨 몇 마리인지 세어 주는 저금통 앱. 하루 기록만 남기면 총액과 치킨 마리 수가 바로 보이고, 월간 캘린더와 인증샷 카드로 이어집니다.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,11 +17,11 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="치킨 저금통">
 <meta property="og:title" content="치킨 저금통 · 무지출 챌린지">
-<meta property="og:description" content="무지출로 참은 돈이 치킨 몇 마리인지 세어 주는 저금통 앱. 하루 기록만 남기면 총액과 치킨 마리 수가 바로 보입니다.">
+<meta property="og:description" content="무지출로 참은 돈이 치킨 몇 마리인지 세어 주는 저금통 앱. 하루 기록만 남기면 총액과 치킨 마리 수가 바로 보이고, 월간 캘린더와 인증샷 카드로 이어집니다.">
 <meta property="og:image" content="./og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="치킨 저금통 · 무지출 챌린지">
-<meta name="twitter:description" content="무지출로 참은 돈이 치킨 몇 마리인지 세어 주는 저금통 앱. 하루 기록만 남기면 총액과 치킨 마리 수가 바로 보입니다.">
+<meta name="twitter:description" content="무지출로 참은 돈이 치킨 몇 마리인지 세어 주는 저금통 앱. 하루 기록만 남기면 총액과 치킨 마리 수가 바로 보이고, 월간 캘린더와 인증샷 카드로 이어집니다.">
 <meta name="twitter:image" content="./og.png">
 <meta name="format-detection" content="telephone=no">
 
@@ -61,6 +61,7 @@
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body {
     margin: 0;
     padding: 0;
@@ -103,6 +104,7 @@
     font-weight: 600;
     color: var(--text-sub);
     cursor: pointer;
+    font-family: inherit;
   }
   .price-pill strong {
     color: var(--accent);
@@ -262,6 +264,25 @@
     font-weight: 800;
     margin-top: 3px;
   }
+  .shot-btn {
+    width: 100%;
+    margin-top: 12px;
+    border: 1.5px solid var(--accent);
+    background: var(--bg-card);
+    color: var(--accent);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .shot-btn:active { transform: scale(0.98); background: var(--accent-soft); }
   .sec-title {
     font-family: 'Jua', 'Pretendard', sans-serif;
     font-size: 17px;
@@ -289,6 +310,7 @@
     align-items: center;
     gap: 5px;
     transition: transform 0.1s ease, background 0.15s ease;
+    font-family: inherit;
   }
   .preset-btn:active { transform: scale(0.96); }
   .preset-btn span.won {
@@ -328,8 +350,51 @@
     padding: 13px 16px;
     cursor: pointer;
     box-shadow: 0 6px 16px rgba(234, 88, 12, 0.25);
+    font-family: inherit;
   }
   .add-btn:active { transform: scale(0.985); }
+
+  /* ── 탭 ───────────────────────────────────────── */
+  .tabs {
+    display: flex;
+    gap: 5px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    border-radius: 11px;
+    padding: 9px 6px;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .tab.active {
+    background: var(--bg-card);
+    color: var(--accent);
+    box-shadow: 0 2px 8px rgba(146, 64, 14, 0.10);
+  }
+  .tab .tab-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+  .tab.active .tab-count { color: var(--accent); }
+
+  /* ── 내역 ─────────────────────────────────────── */
   .list {
     display: flex;
     flex-direction: column;
@@ -392,6 +457,116 @@
     border: 1px dashed var(--border);
     border-radius: 14px;
   }
+
+  /* ── 캘린더 ───────────────────────────────────── */
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .cal-month {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 16px;
+  }
+  .cal-nav { display: flex; gap: 6px; }
+  .cal-nav button {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 0;
+  }
+  .cal-nav button:active { transform: scale(0.94); }
+  .cal-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+  .cal-summary strong {
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-dow {
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-sub);
+    padding: 0 0 5px;
+  }
+  .cal-dow.sun { color: #D97706; }
+  .cal-blank { min-height: 52px; }
+  .cal-day {
+    min-width: 0;
+    min-height: 52px;
+    padding: 4px 1px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    border-radius: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .cal-day .d {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+  .cal-day .a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: var(--text-sub);
+  }
+  .cal-day.has {
+    background: var(--accent-soft);
+    border-color: rgba(234, 88, 12, 0.28);
+  }
+  .cal-day.has .d { color: var(--accent); }
+  .cal-day.has .a { color: var(--accent); }
+  .cal-day.today { border-color: var(--accent); }
+  .cal-day.future .d { opacity: 0.4; }
+  .cal-day.future { cursor: default; }
+  .cal-day:active { transform: scale(0.96); }
+  .cal-legend {
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--text-sub);
+    text-align: center;
+  }
+
+  /* ── 모달 ─────────────────────────────────────── */
   .modal-back {
     position: fixed;
     inset: 0;
@@ -438,6 +613,79 @@
     background: var(--accent-soft);
     color: var(--accent);
   }
+
+  /* ── 인증샷 모달 ───────────────────────────────── */
+  .shot-back {
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 17, 10, 0.82);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 70;
+  }
+  .shot-back.open { display: flex; }
+  .shot-panel {
+    width: 100%;
+    max-width: 380px;
+    max-height: 100%;
+    overflow-y: auto;
+    background: var(--bg-card);
+    border-radius: 22px;
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow);
+  }
+  .shot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 0 2px;
+  }
+  .shot-head .t {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 16px;
+  }
+  .shot-close {
+    border: none;
+    background: var(--bg-soft);
+    color: var(--text-sub);
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    font-family: inherit;
+    line-height: 1;
+    padding: 0;
+  }
+  .shot-img-wrap {
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    line-height: 0;
+  }
+  .shot-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .shot-hint {
+    font-size: 11px;
+    color: var(--text-sub);
+    text-align: center;
+    margin: 9px 4px 11px;
+    line-height: 1.5;
+  }
+  .shot-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
   .toast {
     position: fixed;
     left: 50%;
@@ -452,8 +700,11 @@
     opacity: 0;
     pointer-events: none;
     transition: all 0.22s ease;
-    z-index: 60;
+    z-index: 90;
     white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .toast.show {
     opacity: 1;
@@ -529,10 +780,12 @@
             <div class="stat-val" id="monthWon">0원</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">참은 횟수</div>
-            <div class="stat-val" id="countTotal">0회</div>
+            <div class="stat-label">연속 절약</div>
+            <div class="stat-val" id="streakDays">0일</div>
           </div>
         </div>
+
+        <button class="shot-btn" id="shotBtn" type="button">📸 아낀 치킨 인증샷 만들기</button>
       </section>
 
       <section class="card">
@@ -557,11 +810,27 @@
     </div>
 
     <section class="card">
-      <h2 class="sec-title">
-        <span>📒 내가 참은 내역</span>
-        <span id="listCount" style="font-size:12px; color:var(--text-sub); font-family:'Pretendard'; font-weight:600;">0건</span>
-      </h2>
-      <div class="list" id="entryList"></div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" type="button" id="tabList" role="tab" aria-selected="true">📒 내역 <span class="tab-count" id="listCount">0</span></button>
+        <button class="tab" type="button" id="tabCal" role="tab" aria-selected="false">🗓 캘린더</button>
+      </div>
+
+      <div id="paneList">
+        <div class="list" id="entryList"></div>
+      </div>
+
+      <div id="paneCal" hidden>
+        <div class="cal-head">
+          <div class="cal-month" id="calMonthLabel">-</div>
+          <div class="cal-nav">
+            <button type="button" id="calPrev" aria-label="이전 달">‹</button>
+            <button type="button" id="calNext" aria-label="다음 달">›</button>
+          </div>
+        </div>
+        <div class="cal-summary" id="calSummary"></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">칸 아래 숫자는 그날 아낀 금액이에요 · 날짜를 누르면 자세히 보여요</div>
+      </div>
     </section>
   </div>
 </div>
@@ -577,6 +846,23 @@
       <button class="p-opt" type="button" data-price="25000">25,000원</button>
     </div>
     <button class="add-btn" id="closeModal" type="button" style="padding:10px;">닫기</button>
+  </div>
+</div>
+
+<div class="shot-back" id="shotModal">
+  <div class="shot-panel">
+    <div class="shot-head">
+      <div class="t">📸 아낀 치킨 인증샷</div>
+      <button class="shot-close" id="shotClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="shot-img-wrap">
+      <img class="shot-img" id="shotImg" alt="아낀 치킨 인증샷 카드">
+    </div>
+    <div class="shot-hint">인스타·스레드·쇼츠에 그대로 올릴 수 있는 1080×1080 카드예요.<br>저장이 안 되면 이미지를 길게 눌러 저장해 주세요.</div>
+    <div class="shot-actions">
+      <button class="add-btn" id="shotSave" type="button">📥 이미지 저장하기</button>
+      <button class="shot-btn" id="shotShare" type="button" style="margin-top:0;">📤 공유하기</button>
+    </div>
   </div>
 </div>
 
@@ -611,6 +897,76 @@
 
   function fmtWon(n) {
     return Math.round(n).toLocaleString("ko-KR") + "원";
+  }
+
+  function shortWon(n) {
+    if (n >= 10000) {
+      const man = n / 10000;
+      return (man >= 100 ? Math.round(man) : Math.round(man * 10) / 10) + "만";
+    }
+    return Math.round(n).toLocaleString("ko-KR");
+  }
+
+  function getTodayStr(d) {
+    const dt = d ? new Date(d) : new Date();
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const day = String(dt.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function calcStreak(byDay) {
+    const has = d => !!(byDay[d] && byDay[d].sum > 0);
+    const cursor = new Date();
+    cursor.setHours(0, 0, 0, 0);
+    if (!has(getTodayStr(cursor))) cursor.setDate(cursor.getDate() - 1);
+    let cur = 0;
+    while (has(getTodayStr(cursor))) {
+      cur++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    const days = Object.keys(byDay).filter(has).sort();
+    let best = 0, run = 0, prev = null;
+    for (const ds of days) {
+      const d = new Date(ds + "T00:00:00");
+      if (prev && Math.round((d - prev) / 86400000) === 1) run++;
+      else run = 1;
+      if (run > best) best = run;
+      prev = d;
+    }
+    return { cur, best: Math.max(best, cur) };
+  }
+
+  function getStats() {
+    const entries = loadEntries();
+    const price = getChickenPrice();
+    const todayStr = getTodayStr();
+    const monthStr = todayStr.slice(0, 7);
+
+    const byDay = {};
+    let total = 0, todaySum = 0, monthSum = 0;
+    for (const e of entries) {
+      const ds = getTodayStr(e.ts);
+      total += e.amount;
+      if (ds === todayStr) todaySum += e.amount;
+      if (ds.slice(0, 7) === monthStr) monthSum += e.amount;
+      if (!byDay[ds]) byDay[ds] = { sum: 0, items: [] };
+      byDay[ds].sum += e.amount;
+      byDay[ds].items.push(e);
+    }
+
+    const chickens = total / price;
+    const whole = Math.floor(chickens);
+    const remainder = total % price;
+    const pct = Math.min(100, Math.round((remainder / price) * 100));
+    const leftToNext = price - remainder;
+    const stre = calcStreak(byDay);
+
+    return {
+      entries, price, total, todaySum, monthSum, byDay,
+      chickens, whole, remainder, pct, leftToNext,
+      streak: stre.cur, best: stre.best
+    };
   }
 
   function playCoinSound() {
@@ -650,66 +1006,46 @@
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
   }
 
-  function getTodayStr(d) {
-    const dt = d ? new Date(d) : new Date();
-    const y = dt.getFullYear();
-    const m = String(dt.getMonth() + 1).padStart(2, "0");
-    const day = String(dt.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
-  }
+  /* ── 화면 그리기 ───────────────────────────── */
+
+  let activeTab = "list";
+  let calYear = new Date().getFullYear();
+  let calMonth = new Date().getMonth();
 
   function render() {
-    const entries = loadEntries();
-    const chickenPrice = getChickenPrice();
-    document.getElementById("priceLabel").textContent = fmtWon(chickenPrice);
+    const st = getStats();
+    document.getElementById("priceLabel").textContent = fmtWon(st.price);
 
-    const todayStr = getTodayStr();
-    const monthStr = todayStr.slice(0, 7);
-
-    let total = 0, todaySum = 0, monthSum = 0;
-    for (const e of entries) {
-      total += e.amount;
-      const dStr = getTodayStr(e.ts);
-      if (dStr === todayStr) todaySum += e.amount;
-      if (dStr.slice(0, 7) === monthStr) monthSum += e.amount;
-    }
-
-    const chickens = total / chickenPrice;
-    const wholeChickens = Math.floor(chickens);
-    const remainder = total % chickenPrice;
-    const pct = Math.min(100, Math.round((remainder / chickenPrice) * 100));
-    const leftToNext = chickenPrice - remainder;
-
-    document.getElementById("totalWon").textContent = fmtWon(total);
-    document.getElementById("chickenCount").textContent = chickens.toFixed(2);
-    document.getElementById("todayWon").textContent = fmtWon(todaySum);
-    document.getElementById("monthWon").textContent = fmtWon(monthSum);
-    document.getElementById("countTotal").textContent = entries.length + "회";
-    document.getElementById("listCount").textContent = entries.length + "건";
+    document.getElementById("totalWon").textContent = fmtWon(st.total);
+    document.getElementById("chickenCount").textContent = st.chickens.toFixed(2);
+    document.getElementById("todayWon").textContent = fmtWon(st.todaySum);
+    document.getElementById("monthWon").textContent = fmtWon(st.monthSum);
+    document.getElementById("streakDays").textContent = st.streak + "일";
+    document.getElementById("listCount").textContent = st.entries.length;
 
     document.getElementById("nextText").textContent =
-      wholeChickens > 0
-        ? `다음 ${wholeChickens + 1}마리째까지 ${fmtWon(leftToNext)}`
-        : `첫 치킨 1마리까지 ${fmtWon(leftToNext)}`;
-    document.getElementById("nextPct").textContent = pct + "%";
-    document.getElementById("progressFill").style.width = pct + "%";
+      st.whole > 0
+        ? `다음 ${st.whole + 1}마리째까지 ${fmtWon(st.leftToNext)}`
+        : `첫 치킨 1마리까지 ${fmtWon(st.leftToNext)}`;
+    document.getElementById("nextPct").textContent = st.pct + "%";
+    document.getElementById("progressFill").style.width = st.pct + "%";
 
     const shelf = document.getElementById("chickenShelf");
-    if (wholeChickens === 0) {
+    if (st.whole === 0) {
       shelf.innerHTML = '<span style="font-size:12px; color:var(--text-sub);">첫 치킨 1마리를 모으면 🍗 아이콘이 쌓여요!</span>';
     } else {
-      const showCount = Math.min(wholeChickens, 24);
-      shelf.textContent = "🍗".repeat(showCount) + (wholeChickens > 24 ? ` +${wholeChickens - 24}` : "");
+      const showCount = Math.min(st.whole, 24);
+      shelf.textContent = "🍗".repeat(showCount) + (st.whole > 24 ? ` +${st.whole - 24}` : "");
     }
 
     const listEl = document.getElementById("entryList");
-    if (entries.length === 0) {
+    if (st.entries.length === 0) {
       listEl.innerHTML = '<div class="empty">아직 참은 기록이 없어요.<br>왼쪽 빠른 버튼이나 입력창에 첫 절약을 적어보세요!</div>';
     } else {
-      listEl.innerHTML = entries.map(e => {
+      listEl.innerHTML = st.entries.map(e => {
         const dt = new Date(e.ts);
         const dateLabel = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
         const safeName = String(e.name).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
@@ -729,9 +1065,376 @@
     }
 
     document.querySelectorAll(".p-opt").forEach(btn => {
-      btn.classList.toggle("active", Number(btn.dataset.price) === chickenPrice);
+      btn.classList.toggle("active", Number(btn.dataset.price) === st.price);
     });
+
+    if (activeTab === "cal") renderCalendar(st);
   }
+
+  /* ── 월간 캘린더 ───────────────────────────── */
+
+  function renderCalendar(stats) {
+    const st = stats || getStats();
+    const y = calYear, m = calMonth;
+    const monthPrefix = `${y}-${String(m + 1).padStart(2, "0")}`;
+    const first = new Date(y, m, 1);
+    const startDow = first.getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const todayStr = getTodayStr();
+
+    document.getElementById("calMonthLabel").textContent = `${y}년 ${m + 1}월`;
+
+    let monthSum = 0, monthDays = 0;
+    const cells = [];
+    for (let i = 0; i < startDow; i++) cells.push('<div class="cal-blank"></div>');
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${monthPrefix}-${String(d).padStart(2, "0")}`;
+      const rec = st.byDay[ds];
+      if (rec) { monthSum += rec.sum; monthDays++; }
+      const cls = ["cal-day"];
+      if (rec) cls.push("has");
+      if (ds === todayStr) cls.push("today");
+      if (ds > todayStr) cls.push("future");
+      const amountLine = rec ? `<span class="a">${shortWon(rec.sum)}</span>` : '<span class="a">&nbsp;</span>';
+      cells.push(`<button type="button" class="${cls.join(" ")}" data-date="${ds}" aria-label="${m + 1}월 ${d}일"><span class="d">${d}</span>${amountLine}</button>`);
+    }
+
+    document.getElementById("calGrid").innerHTML =
+      ['일','월','화','수','목','금','토'].map((w, i) =>
+        `<div class="cal-dow${i === 0 ? " sun" : i === 6 ? " sat" : ""}">${w}</div>`
+      ).join("") + cells.join("");
+
+    document.getElementById("calSummary").innerHTML =
+      `<span>🔥 연속 <strong>${st.streak}일</strong></span>` +
+      `<span>최고 <strong>${st.best}일</strong></span>` +
+      `<span>${m + 1}월 <strong>${fmtWon(monthSum)}</strong> · ${monthDays}일</span>`;
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    const isList = tab === "list";
+    document.getElementById("tabList").classList.toggle("active", isList);
+    document.getElementById("tabCal").classList.toggle("active", !isList);
+    document.getElementById("tabList").setAttribute("aria-selected", isList ? "true" : "false");
+    document.getElementById("tabCal").setAttribute("aria-selected", isList ? "false" : "true");
+    document.getElementById("paneList").hidden = !isList;
+    document.getElementById("paneCal").hidden = isList;
+    if (!isList) renderCalendar();
+  }
+
+  /* ── 인증샷 카드 ───────────────────────────── */
+
+  const CARD = 1080;
+  const FONT = "'Pretendard', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif";
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function setFont(ctx, weight, size) {
+    ctx.font = `${weight} ${size}px ${FONT}`;
+  }
+
+  function fitFont(ctx, text, weight, size, maxW) {
+    let s = size;
+    setFont(ctx, weight, s);
+    while (ctx.measureText(text).width > maxW && s > 14) {
+      s -= 2;
+      setFont(ctx, weight, s);
+    }
+    return s;
+  }
+
+  function drawPiggy(ctx, x, y, scale) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.lineJoin = "round";
+
+    ctx.beginPath();
+    ctx.ellipse(60, 104, 34, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(146,64,14,0.14)";
+    ctx.fill();
+
+    ctx.fillStyle = "#F59E0B";
+    roundRect(ctx, 34, 84, 12, 16, 5); ctx.fill();
+    roundRect(ctx, 74, 84, 12, 16, 5); ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(96, 56);
+    ctx.bezierCurveTo(104, 52, 108, 44, 102, 40);
+    ctx.bezierCurveTo(97, 37, 94, 45, 99, 48);
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    ctx.fillStyle = "#F59E0B";
+    ctx.strokeStyle = "#B45309";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(40, 36); ctx.lineTo(31, 21); ctx.lineTo(49, 30); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(72, 34); ctx.lineTo(82, 20); ctx.lineTo(84, 37); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(60, 64, 38, 30, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#FBBF24";
+    ctx.fill();
+    ctx.strokeStyle = "#B45309";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#78350F";
+    roundRect(ctx, 49, 37, 22, 5, 2.5); ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(26, 66, 11, 13, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#FCD34D";
+    ctx.fill();
+    ctx.strokeStyle = "#B45309";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "#78350F";
+    ctx.beginPath(); ctx.arc(23, 63, 2.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(29, 63, 2.2, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "#2D1E12";
+    ctx.beginPath(); ctx.arc(42, 54, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(43.2, 52.8, 1.1, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = "rgba(251,113,133,0.55)";
+    ctx.beginPath(); ctx.ellipse(51, 65, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    setFont(ctx, "900", 18);
+    ctx.fillStyle = "#92400E";
+    ctx.fillText("₩", 74, 70);
+
+    ctx.restore();
+  }
+
+  function drawShareCard() {
+    const st = getStats();
+    const cv = document.createElement("canvas");
+    cv.width = CARD;
+    cv.height = CARD;
+    const ctx = cv.getContext("2d");
+
+    const bg = ctx.createLinearGradient(0, 0, CARD, CARD);
+    bg.addColorStop(0, "#FFFDF9");
+    bg.addColorStop(0.55, "#FFF7ED");
+    bg.addColorStop(1, "#FFE7C4");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, CARD, CARD);
+
+    ctx.fillStyle = "rgba(251,191,36,0.18)";
+    ctx.beginPath(); ctx.arc(890, 170, 300, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(234,88,12,0.07)";
+    ctx.beginPath(); ctx.arc(120, 980, 280, 0, Math.PI * 2); ctx.fill();
+
+    roundRect(ctx, 44, 44, CARD - 88, CARD - 88, 54);
+    ctx.strokeStyle = "rgba(180,120,60,0.20)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // 헤더
+    ctx.textBaseline = "alphabetic";
+    roundRect(ctx, 88, 96, 78, 78, 24);
+    ctx.fillStyle = "#EA580C";
+    ctx.fill();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    setFont(ctx, "700", 42);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText("🍗", 127, 140);
+
+    ctx.textAlign = "left";
+    setFont(ctx, "800", 46);
+    ctx.fillStyle = "#2D1E12";
+    ctx.fillText("치킨 저금통", 186, 141);
+
+    ctx.textAlign = "right";
+    setFont(ctx, "700", 28);
+    ctx.fillStyle = "#A98B6E";
+    ctx.fillText("무지출 챌린지", 992, 141);
+
+    // 금액
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    setFont(ctx, "700", 34);
+    ctx.fillStyle = "#7C634E";
+    ctx.fillText("여태 참아서 모은 돈", 88, 306);
+
+    const totalText = fmtWon(st.total);
+    const size = fitFont(ctx, totalText, "800", 108, 640);
+    setFont(ctx, "800", size);
+    ctx.fillStyle = "#2D1E12";
+    ctx.fillText(totalText, 84, 424);
+
+    // 치킨 배지
+    const badgeText = `치킨 ${st.chickens.toFixed(2)}마리`;
+    setFont(ctx, "800", 46);
+    const badgeW = ctx.measureText("🍗  " + badgeText).width + 76;
+    roundRect(ctx, 88, 458, badgeW, 92, 46);
+    ctx.fillStyle = "#EA580C";
+    ctx.fill();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    setFont(ctx, "800", 46);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText("🍗  " + badgeText, 126, 505);
+
+    drawPiggy(ctx, 726, 244, 2.25);
+
+    // 3개 지표
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    const cols = [
+      { label: "연속 절약", val: st.streak + "일" },
+      { label: "이번 달", val: fmtWon(st.monthSum) },
+      { label: "참은 횟수", val: st.entries.length + "회" }
+    ];
+    const colW = 262;
+    cols.forEach((c, i) => {
+      const x = 88 + i * (colW + 40);
+      setFont(ctx, "700", 28);
+      ctx.fillStyle = "#7C634E";
+      ctx.fillText(c.label, x, 652);
+      const vs = fitFont(ctx, c.val, "800", 52, colW - 10);
+      setFont(ctx, "800", vs);
+      ctx.fillStyle = "#2D1E12";
+      ctx.fillText(c.val, x, 716);
+      if (i > 0) {
+        ctx.fillStyle = "rgba(180,120,60,0.18)";
+        ctx.fillRect(x - 20, 622, 2, 112);
+      }
+    });
+
+    // 다음 치킨까지
+    ctx.fillStyle = "rgba(180,120,60,0.16)";
+    ctx.fillRect(88, 782, CARD - 176, 2);
+
+    setFont(ctx, "700", 30);
+    ctx.fillStyle = "#7C634E";
+    ctx.fillText(
+      st.whole > 0 ? `다음 ${st.whole + 1}마리째까지 ${fmtWon(st.leftToNext)}` : `첫 치킨까지 ${fmtWon(st.leftToNext)}`,
+      88, 852
+    );
+
+    roundRect(ctx, 88, 878, CARD - 176, 24, 12);
+    ctx.fillStyle = "#FBE3BE";
+    ctx.fill();
+    const barW = Math.max(16, (CARD - 176) * (st.pct / 100));
+    const bar = ctx.createLinearGradient(88, 0, 88 + (CARD - 176), 0);
+    bar.addColorStop(0, "#F59E0B");
+    bar.addColorStop(1, "#EA580C");
+    roundRect(ctx, 88, 878, barW, 24, 12);
+    ctx.fillStyle = bar;
+    ctx.fill();
+
+    // 푸터
+    const now = new Date();
+    const dateLabel = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
+    ctx.textAlign = "left";
+    setFont(ctx, "700", 28);
+    ctx.fillStyle = "#A98B6E";
+    ctx.fillText(dateLabel, 88, 982);
+    ctx.textAlign = "right";
+    ctx.fillText("치킨 저금통 🐷", 992, 982);
+
+    return cv;
+  }
+
+  let shotDataUrl = "";
+  let shotBlob = null;
+
+  function openShot() {
+    const cv = drawShareCard();
+    shotDataUrl = cv.toDataURL("image/png");
+    shotBlob = null;
+    try {
+      cv.toBlob(b => { shotBlob = b; }, "image/png");
+    } catch (e) {}
+
+    document.getElementById("shotImg").src = shotDataUrl;
+    const shareBtn = document.getElementById("shotShare");
+    shareBtn.hidden = typeof navigator.share !== "function";
+    document.getElementById("shotModal").classList.add("open");
+  }
+
+  function closeShot() {
+    document.getElementById("shotModal").classList.remove("open");
+  }
+
+  function shotFileName() {
+    return "치킨저금통-" + getTodayStr() + ".png";
+  }
+
+  function saveShot() {
+    if (!shotDataUrl) return;
+    const name = shotFileName();
+
+    // 안드로이드 앱(웹뷰)에는 다운로드 기능이 없어 앱이 갤러리에 저장해 준다.
+    try {
+      if (window.PiggyBridge && typeof window.PiggyBridge.saveImage === "function") {
+        const res = String(window.PiggyBridge.saveImage(shotDataUrl, name));
+        if (res.indexOf("ok") === 0) {
+          showToast("🖼 갤러리에 저장했어요");
+          closeShot();
+        } else {
+          showToast("저장이 안 됐어요 · 이미지를 길게 눌러 저장해 주세요");
+        }
+        return;
+      }
+    } catch (e) {}
+
+    try {
+      const a = document.createElement("a");
+      a.href = shotDataUrl;
+      a.download = name;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("📥 이미지를 저장했어요");
+    } catch (e) {
+      showToast("저장이 안 되면 이미지를 길게 눌러 저장해 주세요");
+    }
+  }
+
+  async function shareShot() {
+    const st = getStats();
+    const text = `무지출 챌린지 ${st.streak}일째 · 참은 돈 ${fmtWon(st.total)} = 치킨 ${st.chickens.toFixed(2)}마리 🍗`;
+    try {
+      if (shotBlob && navigator.canShare) {
+        const file = new File([shotBlob], shotFileName(), { type: "image/png" });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: "치킨 저금통", text });
+          return;
+        }
+      }
+      if (navigator.share) {
+        await navigator.share({ title: "치킨 저금통", text });
+        return;
+      }
+      showToast("이 브라우저에서는 공유가 안 돼요 · 저장해서 올려 주세요");
+    } catch (e) {
+      // 사용자가 공유를 취소한 경우는 그냥 둔다.
+    }
+  }
+
+  /* ── 기록 추가/삭제 ─────────────────────────── */
 
   function addEntry(name, amount) {
     const cleanName = String(name || "").trim();
@@ -768,6 +1471,42 @@
     render();
   });
 
+  /* ── 탭/캘린더 이벤트 ───────────────────────── */
+
+  document.getElementById("tabList").addEventListener("click", () => switchTab("list"));
+  document.getElementById("tabCal").addEventListener("click", () => switchTab("cal"));
+
+  document.getElementById("calPrev").addEventListener("click", () => {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+  });
+  document.getElementById("calNext").addEventListener("click", () => {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  });
+
+  document.getElementById("calGrid").addEventListener("click", e => {
+    const cell = e.target.closest(".cal-day");
+    if (!cell) return;
+    const ds = cell.dataset.date;
+    if (!ds) return;
+    const st = getStats();
+    const rec = st.byDay[ds];
+    const [, mm, dd] = ds.split("-");
+    if (!rec) {
+      showToast(`${Number(mm)}/${Number(dd)} · 기록 없음`);
+      return;
+    }
+    const first = rec.items.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))[0];
+    const firstName = String(first.name || "").trim();
+    const more = rec.items.length > 1 ? ` 외 ${rec.items.length - 1}건` : "";
+    showToast(`${Number(mm)}/${Number(dd)} · ${firstName}${more} · ${fmtWon(rec.sum)}`);
+  });
+
+  /* ── 가격 모달/인증샷 모달 ─────────────────── */
+
   const modal = document.getElementById("priceModal");
   document.getElementById("priceBtn").addEventListener("click", () => modal.classList.add("open"));
   document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
@@ -779,6 +1518,14 @@
       showToast(`🍗 치킨 기준 ${fmtWon(Number(btn.dataset.price))}으로 바꿨어요`);
       render();
     });
+  });
+
+  document.getElementById("shotBtn").addEventListener("click", openShot);
+  document.getElementById("shotClose").addEventListener("click", closeShot);
+  document.getElementById("shotSave").addEventListener("click", saveShot);
+  document.getElementById("shotShare").addEventListener("click", shareShot);
+  document.getElementById("shotModal").addEventListener("click", e => {
+    if (e.target === document.getElementById("shotModal")) closeShot();
   });
 
   render();
