@@ -1381,6 +1381,16 @@
     return "치킨저금통-" + getTodayStr() + ".png";
   }
 
+  function dataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl).split(",");
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : "image/png";
+    const bin = atob(parts[1] || "");
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
   function saveShot() {
     if (!shotDataUrl) return;
     const name = shotFileName();
@@ -1400,13 +1410,16 @@
     } catch (e) {}
 
     try {
+      const blob = shotBlob || dataUrlToBlob(shotDataUrl);
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = shotDataUrl;
+      a.href = url;
       a.download = name;
       a.rel = "noopener";
       document.body.appendChild(a);
       a.click();
       a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 20000);
       showToast("📥 이미지를 저장했어요");
     } catch (e) {
       showToast("저장이 안 되면 이미지를 길게 눌러 저장해 주세요");
