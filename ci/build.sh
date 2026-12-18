@@ -37,12 +37,17 @@ echo "ANDROID_HOME: ${ANDROID_HOME:-unset}"
 "$GRADLE_BIN" assembleRelease bundleRelease --no-daemon --stacktrace
 
 mkdir -p out
-cp app/build/outputs/apk/piggy/release/app-piggy-release.apk      out/chicken-piggy.apk
-cp app/build/outputs/apk/grocery/release/app-grocery-release.apk  out/grocery-budget.apk
-cp app/build/outputs/apk/health/release/app-health-release.apk    out/family-health.apk
-cp app/build/outputs/bundle/piggyRelease/app-piggy-release.aab        out/chicken-piggy.aab
-cp app/build/outputs/bundle/groceryRelease/app-grocery-release.aab    out/grocery-budget.aab
-cp app/build/outputs/bundle/healthRelease/app-health-release.aab      out/family-health.aab
+echo "== outputs tree"
+find app/build/outputs -type f \( -name '*.apk' -o -name '*.aab' \) | sort
+
+pick() { find "$1" -type f -name "$2" | sort -V | tail -1; }
+
+cp "$(pick app/build/outputs/apk/piggy .apk)"   out/chicken-piggy.apk
+cp "$(pick app/build/outputs/apk/grocery .apk)" out/grocery-budget.apk
+cp "$(pick app/build/outputs/apk/health .apk)"  out/family-health.apk
+cp "$(pick app/build/outputs/bundle/piggyRelease .aab)"   out/chicken-piggy.aab
+cp "$(pick app/build/outputs/bundle/groceryRelease .aab)" out/grocery-budget.aab
+cp "$(pick app/build/outputs/bundle/healthRelease .aab)"  out/family-health.aab
 ls -l out
 
 # 서명 검증
