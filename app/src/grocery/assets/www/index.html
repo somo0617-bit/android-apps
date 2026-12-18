@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>우리집 장보기 목록</title>
 <meta name="theme-color" content="#15803D">
-<meta name="description" content="예산 안에서 장보기 목록과 지출을 한 화면에 관리하는 앱. 남은 잔액과 예산 초과를 실시간으로 알려줍니다.">
+<meta name="description" content="예산 안에서 장보기 목록과 지출을 한 화면에 관리하는 앱. 단골 품목을 1초에 불러오고 남은 잔액과 예산 초과를 실시간으로 알려줍니다.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,11 +17,11 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="우리집 장보기">
 <meta property="og:title" content="우리집 장보기 목록">
-<meta property="og:description" content="예산 안에서 장보기 목록과 지출을 한 화면에 관리하는 앱. 남은 잔액과 예산 초과를 실시간으로 알려줍니다.">
+<meta property="og:description" content="예산 안에서 장보기 목록과 지출을 한 화면에 관리하는 앱. 단골 품목을 1초에 불러오고 남은 잔액과 예산 초과를 실시간으로 알려줍니다.">
 <meta property="og:image" content="./og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="우리집 장보기 목록">
-<meta name="twitter:description" content="예산 안에서 장보기 목록과 지출을 한 화면에 관리하는 앱. 남은 잔액과 예산 초과를 실시간으로 알려줍니다.">
+<meta name="twitter:description" content="예산 안에서 장보기 목록과 지출을 한 화면에 관리하는 앱. 단골 품목을 1초에 불러오고 남은 잔액과 예산 초과를 실시간으로 알려줍니다.">
 <meta name="twitter:image" content="./og.png">
 <meta name="format-detection" content="telephone=no">
 
@@ -97,6 +97,7 @@
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
+    white-space: nowrap;
   }
   .grid {
     display: grid;
@@ -116,6 +117,7 @@
     padding: 18px;
     box-shadow: var(--shadow);
   }
+  .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .receipt-card {
     position: relative;
     transition: border-color 0.2s ease, background 0.2s ease;
@@ -213,6 +215,29 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
+  }
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: var(--soft);
+    color: var(--sub);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    min-height: 32px;
+  }
+  .mini-btn.on {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+    color: #FFFFFF;
+  }
+  .hint {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sub);
+    margin: 0 0 10px;
   }
   .budget-box {
     display: flex;
@@ -254,21 +279,124 @@
     gap: 8px;
     margin-bottom: 8px;
   }
+  .staple-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .staple {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--soft);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 12px;
+    min-height: 54px;
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font-family: inherit;
+    transition: border-color 0.15s ease, transform 0.1s ease;
+  }
+  .staple:active { transform: scale(0.98); border-color: var(--green-dark); }
+  .staple-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .staple-nm {
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .staple-pr {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--sub);
+  }
+  .staple-em { font-size: 18px; flex-shrink: 0; }
+  .staple-del {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: var(--danger);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+  }
+  .staple-grid.editing .staple-del { display: flex; }
+  .staple-grid.editing .staple { border-style: dashed; }
+  .staple-empty {
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    padding: 20px 12px;
+    text-align: center;
+    color: var(--sub);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .wide-btn {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    font-size: 15px;
+  }
+  .mini-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .mini-row .btn {
+    flex: 1;
+    font-size: 12px;
+    padding: 9px 8px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .recent-wrap {
+    margin-top: 14px;
+    border-top: 1px dashed var(--border);
+    padding-top: 12px;
+  }
+  .recent-lbl {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--sub);
+    margin-bottom: 7px;
+  }
   .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: 12px;
+    margin-bottom: 0;
   }
   .chip {
     border: 1px solid var(--border);
     background: var(--soft);
     color: var(--text);
     border-radius: 999px;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 600;
+    padding: 7px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
     cursor: pointer;
+    min-height: 34px;
   }
   .chip span {
     color: var(--green-dark);
@@ -292,6 +420,11 @@
     border: 1px solid var(--border);
     border-radius: 14px;
     transition: opacity 0.15s ease;
+    animation: itemIn 0.18s ease;
+  }
+  @keyframes itemIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
   }
   .item.checked {
     opacity: 0.62;
@@ -379,6 +512,25 @@
     padding: 12px;
   }
   .setup-overlay.show { display: block; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(26px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px);
+    background: rgba(20, 34, 25, 0.95);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 18px;
+    border-radius: 999px;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: 88vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
@@ -389,7 +541,7 @@
   </div>
 
   <div class="grid">
-    <div style="display:flex; flex-direction:column; gap:14px;">
+    <div class="col">
       <section class="card receipt-card" id="receiptCard">
         <div class="alert-banner" id="alertBanner">
           <span>🚨</span>
@@ -434,15 +586,29 @@
       </section>
 
       <section class="card">
-        <h2 class="sec-title"><span>📝 살 품목 추가</span></h2>
-        <div class="chips">
-          <button class="chip" type="button" data-name="우유" data-price="3000">🥛 우유 <span>3,000</span></button>
-          <button class="chip" type="button" data-name="계란 1판" data-price="7500">🥚 계란 <span>7,500</span></button>
-          <button class="chip" type="button" data-name="채소 모음" data-price="6000">🥬 채소 <span>6,000</span></button>
-          <button class="chip" type="button" data-name="돼지고기" data-price="15000">🥩 고기 <span>15,000</span></button>
-          <button class="chip" type="button" data-name="라면 멀티팩" data-price="4500">🍜 라면 <span>4,500</span></button>
+        <h2 class="sec-title">
+          <span>⭐ 단골 장바구니</span>
+          <button class="mini-btn" id="editStaplesBtn" type="button">편집</button>
+        </h2>
+        <p class="hint" id="stapleHint">자주 사는 품목을 누르면 바로 담겨요. 매주 다시 적지 마세요.</p>
+        <div class="staple-grid" id="stapleGrid"></div>
+        <div class="staple-empty" id="stapleEmpty" style="display:none;">단골이 비었어요.<br>목록을 만든 뒤 「현재 목록을 단골로 저장」을 눌러 보세요.</div>
+
+        <button class="btn wide-btn" id="loadAllStaplesBtn" type="button">⭐ 단골 전부 담기</button>
+
+        <div class="mini-row">
+          <button class="btn btn-sub" id="saveCurrentBtn" type="button">현재 목록을<br>단골로 저장</button>
+          <button class="btn btn-sub" id="resetStaplesBtn" type="button">기본 단골<br>불러오기</button>
         </div>
 
+        <div class="recent-wrap" id="recentWrap" style="display:none;">
+          <div class="recent-lbl">🕘 최근 담은 품목</div>
+          <div class="chips" id="recentChips"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="sec-title"><span>📝 살 품목 직접 추가</span></h2>
         <form id="addForm">
           <div class="form-row">
             <input type="text" id="nameInput" placeholder="품목 이름 (예: 두부)" maxlength="30" required>
@@ -467,11 +633,44 @@
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
 (function() {
+  "use strict";
+
   const BUDGET_KEY = "gb_target_budget";
   const ITEM_PREFIX = "gb_item_";
+  const STAPLE_KEY = "gb_staples";
+  const RECENT_KEY = "gb_recent";
 
+  const DEFAULT_STAPLES = [
+    { name: "우유", price: 3000, em: "🥛" },
+    { name: "계란 한 판", price: 7500, em: "🥚" },
+    { name: "두부", price: 2000, em: "🫘" },
+    { name: "생수 6병", price: 5000, em: "💧" },
+    { name: "쌀 10kg", price: 32000, em: "🍚" },
+    { name: "채소 모음", price: 6000, em: "🥬" },
+    { name: "돼지고기 500g", price: 15000, em: "🥩" },
+    { name: "라면 멀티팩", price: 4500, em: "🍜" }
+  ];
+
+  const $ = id => document.getElementById(id);
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+  }
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString("ko-KR") + "원";
+  }
+
+  /* ── 예산 / 품목 ─────────────────────────────────── */
   function getBudget() {
     const raw = localStorage.getItem(BUDGET_KEY);
     if (raw === null) return null;
@@ -494,15 +693,110 @@
     return arr;
   }
 
-  function fmt(n) {
-    return Math.round(n).toLocaleString("ko-KR") + "원";
+  /* ── 단골 장바구니 ───────────────────────────────── */
+  function loadStaples() {
+    const raw = localStorage.getItem(STAPLE_KEY);
+    if (raw === null) return DEFAULT_STAPLES.map(s => ({ ...s }));
+    try {
+      const a = JSON.parse(raw);
+      if (Array.isArray(a)) {
+        return a.filter(x => x && typeof x.name === "string" && x.name.trim())
+          .map(x => ({ name: String(x.name).slice(0, 30), price: Math.max(0, Math.round(Number(x.price) || 0)), em: x.em || "🛒" }));
+      }
+    } catch (e) {}
+    return DEFAULT_STAPLES.map(s => ({ ...s }));
   }
 
+  function saveStaples(list) {
+    try { localStorage.setItem(STAPLE_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function loadRecent() {
+    try {
+      const a = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+      if (Array.isArray(a)) return a.filter(x => x && x.name).slice(0, 8);
+    } catch (e) {}
+    return [];
+  }
+
+  function pushRecent(name, price) {
+    let list = loadRecent().filter(x => x.name !== name);
+    list.unshift({ name: name, price: price });
+    list = list.slice(0, 8);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  let editing = false;
+
+  function renderStaples() {
+    const list = loadStaples();
+    const grid = $("stapleGrid");
+    $("stapleEmpty").style.display = list.length ? "none" : "block";
+    $("loadAllStaplesBtn").style.display = list.length ? "block" : "none";
+    grid.classList.toggle("editing", editing);
+    grid.innerHTML = list.map((s, i) => `
+      <button class="staple" type="button" data-i="${i}">
+        <span class="staple-main">
+          <span class="staple-nm">${escapeHtml(s.name)}</span>
+          <span class="staple-pr">${fmt(s.price)}</span>
+        </span>
+        <span class="staple-em">${s.em || "🛒"}</span>
+        <span class="staple-del" data-del="${i}" aria-hidden="true">✕</span>
+      </button>
+    `).join("");
+
+    const recent = loadRecent();
+    const rw = $("recentWrap");
+    if (!recent.length) {
+      rw.style.display = "none";
+    } else {
+      rw.style.display = "block";
+      $("recentChips").innerHTML = recent.map(r =>
+        `<button class="chip" type="button" data-recent="${escapeAttr(r.name)}" data-price="${r.price}">${escapeHtml(r.name)} <span>${Math.round(Number(r.price) || 0).toLocaleString("ko-KR")}</span></button>`
+      ).join("");
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function escapeAttr(s) {
+    return escapeHtml(s).replace(/"/g, "&quot;");
+  }
+
+  /* ── 추가 ─────────────────────────────────────────── */
+  function hasUnchecked(name) {
+    return loadItems().some(it => !it.checked && String(it.name).trim() === String(name).trim());
+  }
+
+  function addItem(name, price, opts) {
+    const o = opts || {};
+    const clean = String(name || "").trim().slice(0, 30);
+    const num = Math.round(Number(price));
+    if (!clean || !num || num <= 0) return false;
+    if (hasUnchecked(clean)) {
+      if (!o.silent) toast(`이미 담겨 있어요 · ${clean}`);
+      return false;
+    }
+    const key = ITEM_PREFIX + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    try {
+      localStorage.setItem(key, JSON.stringify({ name: clean, price: num, checked: false, ts: Date.now() }));
+    } catch (e) { return false; }
+    confirmClearAll = false;
+    const cab = $("clearAllBtn");
+    if (cab) cab.textContent = "목록 전체 비우기";
+    if (!o.noRecent) pushRecent(clean, num);
+    render();
+    renderStaples();
+    return true;
+  }
+
+  /* ── 렌더 ─────────────────────────────────────────── */
   let confirmClearAll = false;
 
   function render() {
     const savedBudget = getBudget();
-    const setupEl = document.getElementById("budgetSetup");
+    const setupEl = $("budgetSetup");
     if (savedBudget === null) {
       setupEl.classList.add("show");
     }
@@ -525,39 +819,39 @@
     const isOver = remain < 0;
     const pct = budget > 0 ? Math.round((planned / budget) * 100) : (planned > 0 ? 100 : 0);
 
-    const card = document.getElementById("receiptCard");
+    const card = $("receiptCard");
     card.classList.toggle("over", isOver);
 
     if (isOver) {
-      document.getElementById("alertText").textContent = `예산을 ${fmt(Math.abs(remain))} 초과했어요!`;
-      document.getElementById("remainWon").textContent = `-${fmt(Math.abs(remain))}`;
+      $("alertText").textContent = `예산을 ${fmt(Math.abs(remain))} 초과했어요!`;
+      $("remainWon").textContent = `-${fmt(Math.abs(remain))}`;
     } else {
-      document.getElementById("remainWon").textContent = fmt(remain);
+      $("remainWon").textContent = fmt(remain);
     }
 
-    document.getElementById("usedText").textContent = `예산의 ${pct}% 계획됨`;
-    document.getElementById("budgetText").textContent = `목표 ${fmt(budget)}`;
-    document.getElementById("sumBudget").textContent = fmt(budget);
-    document.getElementById("sumPlanned").textContent = fmt(planned);
-    document.getElementById("sumChecked").textContent = fmt(checkedSum);
+    $("usedText").textContent = `예산의 ${pct}% 계획됨`;
+    $("budgetText").textContent = `목표 ${fmt(budget)}`;
+    $("sumBudget").textContent = fmt(budget);
+    $("sumPlanned").textContent = fmt(planned);
+    $("sumChecked").textContent = fmt(checkedSum);
 
-    const fill = document.getElementById("barFill");
+    const fill = $("barFill");
     fill.style.width = Math.min(100, pct) + "%";
     fill.classList.remove("warn", "over");
     if (isOver) fill.classList.add("over");
     else if (pct >= 80) fill.classList.add("warn");
 
-    document.getElementById("countBadge").textContent = `${checkedCount} / ${items.length} 담음`;
+    $("countBadge").textContent = `${checkedCount} / ${items.length} 담음`;
 
-    const listEl = document.getElementById("itemList");
-    const actionsEl = document.getElementById("listActions");
+    const listEl = $("itemList");
+    const actionsEl = $("listActions");
     if (items.length === 0) {
       listEl.innerHTML = '<div class="empty">살 품목과 예상 가격을 적으면<br>자동으로 남은 잔액이 계산돼요!</div>';
       actionsEl.style.display = "none";
     } else {
       actionsEl.style.display = "flex";
       listEl.innerHTML = items.map(it => {
-        const safe = String(it.name).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+        const safe = escapeHtml(it.name);
         return `
           <div class="item ${it.checked ? 'checked' : ''}">
             <div class="item-left" data-toggle="${it.key}">
@@ -574,49 +868,109 @@
     }
   }
 
-  function addItem(name, price) {
-    const clean = String(name || "").trim();
-    const num = Math.round(Number(price));
-    if (!clean || !num || num <= 0) return;
-    const key = ITEM_PREFIX + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    localStorage.setItem(key, JSON.stringify({ name: clean, price: num, checked: false, ts: Date.now() }));
-    confirmClearAll = false;
-    document.getElementById("clearAllBtn").textContent = "목록 전체 비우기";
-    render();
-  }
-
-  document.getElementById("toggleBudgetBtn").addEventListener("click", () => {
-    const el = document.getElementById("budgetSetup");
+  /* ── 이벤트 ───────────────────────────────────────── */
+  $("toggleBudgetBtn").addEventListener("click", () => {
+    const el = $("budgetSetup");
     el.classList.toggle("show");
     if (el.classList.contains("show")) {
       const cur = getBudget();
-      if (cur !== null) document.getElementById("budgetInput").value = cur;
-      document.getElementById("budgetInput").focus();
+      if (cur !== null) $("budgetInput").value = cur;
+      $("budgetInput").focus();
     }
   });
 
-  document.getElementById("saveBudgetBtn").addEventListener("click", () => {
-    const val = Math.round(Number(document.getElementById("budgetInput").value));
-    if (!Number.isFinite(val) || val < 1000) return;
+  $("saveBudgetBtn").addEventListener("click", () => {
+    const val = Math.round(Number($("budgetInput").value));
+    if (!Number.isFinite(val) || val < 1000) { toast("예산을 1,000원 이상으로 입력하세요"); return; }
     localStorage.setItem(BUDGET_KEY, String(val));
-    document.getElementById("budgetSetup").classList.remove("show");
+    $("budgetSetup").classList.remove("show");
     render();
+    toast("예산을 " + fmt(val) + "으로 설정했어요");
   });
 
-  document.querySelectorAll(".chip").forEach(btn => {
-    btn.addEventListener("click", () => addItem(btn.dataset.name, btn.dataset.price));
-  });
-
-  document.getElementById("addForm").addEventListener("submit", e => {
+  $("addForm").addEventListener("submit", e => {
     e.preventDefault();
-    const n = document.getElementById("nameInput");
-    const p = document.getElementById("priceInput");
-    addItem(n.value, p.value);
-    n.value = "";
-    p.value = "";
+    const n = $("nameInput");
+    const p = $("priceInput");
+    if (addItem(n.value, p.value)) {
+      n.value = "";
+      p.value = "";
+      n.focus();
+    }
   });
 
-  document.getElementById("itemList").addEventListener("click", e => {
+  // 단골 그리드
+  $("stapleGrid").addEventListener("click", e => {
+    const del = e.target.closest("[data-del]");
+    if (del) {
+      e.stopPropagation();
+      const i = Number(del.dataset.del);
+      const list = loadStaples();
+      const removed = list.splice(i, 1)[0];
+      saveStaples(list);
+      renderStaples();
+      if (removed) toast(`단골에서 뺐어요 · ${removed.name}`);
+      return;
+    }
+    if (editing) return;
+    const btn = e.target.closest(".staple");
+    if (!btn) return;
+    const list = loadStaples();
+    const s = list[Number(btn.dataset.i)];
+    if (!s) return;
+    if (addItem(s.name, s.price)) toast(`✓ 담았어요 · ${s.name}`);
+  });
+
+  $("editStaplesBtn").addEventListener("click", () => {
+    editing = !editing;
+    $("editStaplesBtn").classList.toggle("on", editing);
+    $("editStaplesBtn").textContent = editing ? "완료" : "편집";
+    $("stapleHint").textContent = editing
+      ? "오른쪽 위 ✕ 를 눌러 단골에서 빼세요."
+      : "자주 사는 품목을 누르면 바로 담겨요. 매주 다시 적지 마세요.";
+    renderStaples();
+  });
+
+  $("loadAllStaplesBtn").addEventListener("click", () => {
+    const list = loadStaples();
+    if (!list.length) { toast("단골이 비었어요"); return; }
+    let added = 0;
+    list.forEach(s => { if (addItem(s.name, s.price, { silent: true })) added++; });
+    render();
+    toast(added ? `⭐ 단골 ${added}개를 담았어요` : "단골이 모두 이미 담겨 있어요");
+  });
+
+  $("saveCurrentBtn").addEventListener("click", () => {
+    const items = loadItems();
+    if (!items.length) { toast("먼저 목록에 품목을 담아 주세요"); return; }
+    const list = loadStaples();
+    let added = 0;
+    items.forEach(it => {
+      const nm = String(it.name).trim();
+      if (!list.some(s => s.name.trim() === nm)) {
+        const preset = DEFAULT_STAPLES.find(d => d.name.trim() === nm);
+        list.push({ name: nm, price: Math.round(Number(it.price) || 0), em: preset ? preset.em : "🛒" });
+        added++;
+      }
+    });
+    saveStaples(list);
+    renderStaples();
+    toast(added ? `단골에 ${added}개 저장했어요` : "이미 모두 단골에 있어요");
+  });
+
+  $("resetStaplesBtn").addEventListener("click", () => {
+    saveStaples(DEFAULT_STAPLES.map(s => ({ ...s })));
+    renderStaples();
+    toast("기본 단골로 되돌렸어요");
+  });
+
+  $("recentChips").addEventListener("click", e => {
+    const chip = e.target.closest("[data-recent]");
+    if (!chip) return;
+    if (addItem(chip.dataset.recent, chip.dataset.price)) toast(`✓ 담았어요 · ${chip.dataset.recent}`);
+  });
+
+  $("itemList").addEventListener("click", e => {
     const delBtn = e.target.closest("[data-del]");
     if (delBtn) {
       localStorage.removeItem(delBtn.dataset.del);
@@ -637,15 +991,17 @@
     }
   });
 
-  document.getElementById("clearCheckedBtn").addEventListener("click", () => {
+  $("clearCheckedBtn").addEventListener("click", () => {
+    let n = 0;
     for (const it of loadItems()) {
-      if (it.checked) localStorage.removeItem(it.key);
+      if (it.checked) { localStorage.removeItem(it.key); n++; }
     }
     render();
+    if (n) toast(`${n}개를 지웠어요`);
   });
 
-  document.getElementById("clearAllBtn").addEventListener("click", () => {
-    const btn = document.getElementById("clearAllBtn");
+  $("clearAllBtn").addEventListener("click", () => {
+    const btn = $("clearAllBtn");
     if (!confirmClearAll) {
       confirmClearAll = true;
       btn.textContent = "한 번 더 누르면 전체 삭제!";
@@ -660,6 +1016,7 @@
   });
 
   render();
+  renderStaples();
 })();
 </script>
 <script>

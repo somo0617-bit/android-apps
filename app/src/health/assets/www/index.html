@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>우리 가족 건강관리</title>
 <meta name="theme-color" content="#0284C7">
-<meta name="description" content="가족별 약 복용·혈압·혈당·걸음 수를 하루 단위로 체크하는 건강 기록 앱. 연속 달성일과 함께 오늘 챙길 것을 보여줍니다.">
+<meta name="description" content="가족별 약 복용·혈압·혈당·걸음 수를 하루 단위로 체크하는 건강 기록 앱. 약 먹을 시간을 알려주고, 오늘 현황을 자녀에게 한 번에 보낼 수 있습니다.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,11 +17,11 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="건강관리">
 <meta property="og:title" content="우리 가족 건강관리">
-<meta property="og:description" content="가족별 약 복용·혈압·혈당·걸음 수를 하루 단위로 체크하는 건강 기록 앱. 연속 달성일과 함께 오늘 챙길 것을 보여줍니다.">
+<meta property="og:description" content="가족별 약 복용·혈압·혈당·걸음 수를 하루 단위로 체크하는 건강 기록 앱. 약 먹을 시간을 알려주고, 오늘 현황을 자녀에게 한 번에 보낼 수 있습니다.">
 <meta property="og:image" content="./og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="우리 가족 건강관리">
-<meta name="twitter:description" content="가족별 약 복용·혈압·혈당·걸음 수를 하루 단위로 체크하는 건강 기록 앱. 연속 달성일과 함께 오늘 챙길 것을 보여줍니다.">
+<meta name="twitter:description" content="가족별 약 복용·혈압·혈당·걸음 수를 하루 단위로 체크하는 건강 기록 앱. 약 먹을 시간을 알려주고, 오늘 현황을 자녀에게 한 번에 보낼 수 있습니다.">
 <meta name="twitter:image" content="./og.png">
 <meta name="format-detection" content="telephone=no">
 
@@ -96,6 +96,34 @@
     padding: 6px 12px;
     font-size: 13px;
     font-weight: 800;
+    white-space: nowrap;
+  }
+  .remind-banner {
+    display: none;
+    width: 100%;
+    text-align: left;
+    border: 2px solid var(--blue);
+    background: var(--blue-soft);
+    color: var(--text);
+    border-radius: 16px;
+    padding: 13px 15px;
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1.35;
+  }
+  .remind-banner.show { display: block; animation: bannerIn 0.25s ease; }
+  .remind-banner small {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue);
+    margin-top: 3px;
+  }
+  @keyframes bannerIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
   }
   .tabs {
     display: grid;
@@ -145,7 +173,27 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
   }
+  .med-head-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon-btn {
+    border: 1.5px solid var(--border);
+    background: var(--soft);
+    color: var(--text);
+    border-radius: 12px;
+    min-width: 44px;
+    height: 36px;
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-btn:active { transform: scale(0.96); }
   .med-list {
     display: flex;
     flex-direction: column;
@@ -155,6 +203,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     width: 100%;
     border: 2px solid var(--border);
     background: var(--soft);
@@ -174,6 +223,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
   }
   .med-chk {
     width: 28px;
@@ -187,6 +237,7 @@
     font-size: 16px;
     font-weight: 900;
     color: #FFFFFF;
+    flex-shrink: 0;
   }
   .med-btn.done .med-chk {
     background: var(--teal);
@@ -195,10 +246,21 @@
     font-size: 13px;
     font-weight: 700;
     color: var(--sub);
+    white-space: nowrap;
   }
   .med-btn.done .med-status {
     color: var(--teal);
   }
+  .next-line {
+    margin-top: 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--sub);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .next-line b { color: var(--blue); }
   .water-box {
     display: flex;
     align-items: center;
@@ -330,6 +392,248 @@
     color: var(--sub);
     font-weight: 600;
   }
+
+  /* ── 자녀에게 공유 ─────────────────────────────────── */
+  .share-card {
+    margin-top: 14px;
+    background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 55%, #0369A1 100%);
+    border: none;
+    color: #FFFFFF;
+  }
+  .share-card .sec-title { color: #FFFFFF; margin-bottom: 4px; }
+  .share-sub {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+    margin: 0 0 14px;
+  }
+  .share-btn {
+    width: 100%;
+    border: none;
+    border-radius: 16px;
+    background: #FFFFFF;
+    color: #0369A1;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    padding: 17px 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+  }
+  .share-btn:active { transform: scale(0.98); }
+
+  /* ── 하단 시트 / 모달 ───────────────────────────────── */
+  .sheet-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 20, 30, 0.55);
+    z-index: 50;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+  @media (min-width: 620px) {
+    .sheet-backdrop { align-items: center; padding: 20px; }
+  }
+  .sheet-backdrop.show { display: flex; }
+  .sheet {
+    background: var(--card);
+    color: var(--text);
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 24px 24px 0 0;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.25);
+  }
+  @media (min-width: 620px) {
+    .sheet { border-radius: 24px; }
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .sheet-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 20px;
+  }
+  .sheet-close {
+    border: none;
+    background: var(--soft);
+    color: var(--sub);
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .sheet-note {
+    font-size: 12.5px;
+    color: var(--sub);
+    font-weight: 600;
+    margin: 0 0 16px;
+  }
+  .time-row {
+    display: grid;
+    grid-template-columns: 1fr 170px;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .time-row:last-of-type { border-bottom: none; }
+  .time-lbl {
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .time-lbl small {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sub);
+  }
+  input[type="time"] {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    background: var(--soft);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 16px;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', 'Pretendard', monospace;
+    text-align: center;
+    padding-left: 8px;
+    padding-right: 6px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 46px;
+  }
+  input[type="time"]:focus { border-color: var(--blue); }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    margin: 14px 0 10px;
+  }
+  .toggle-txt { font-size: 15px; font-weight: 800; }
+  .toggle-txt small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--sub);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .switch {
+    position: relative;
+    width: 54px;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--border);
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform 0.2s ease;
+  }
+  .switch.on { background: var(--blue); }
+  .switch.on::after { transform: translateX(22px); }
+  .primary-btn {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    background: var(--blue);
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 800;
+    padding: 15px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .primary-btn:active { transform: scale(0.98); }
+  .ghost-btn {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--soft);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 12px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .card-preview {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto 14px;
+    border-radius: 16px;
+    box-shadow: 0 10px 24px rgba(2,132,199,0.18);
+    background: var(--soft);
+  }
+  .share-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .share-actions .primary-btn { margin-top: 0; font-size: 15.5px; padding: 14px 10px; }
+  .share-actions .ghost-btn { margin-top: 0; font-size: 15.5px; padding: 14px 10px; font-weight: 800; }
+  .summary-text {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    color: var(--text);
+    font-weight: 600;
+    margin-top: 12px;
+    max-height: 150px;
+    overflow-y: auto;
+    word-break: break-all;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(26px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px);
+    background: rgba(20, 34, 48, 0.95);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 18px;
+    border-radius: 999px;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: 88vw;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
@@ -338,6 +642,11 @@
     <div class="brand">💊 <span>우리 가족 건강관리</span></div>
     <div class="streak-pill" id="streakBadge">🔥 0일 연속 달성</div>
   </div>
+
+  <button class="remind-banner" id="remindBanner" type="button">
+    <span id="remindText">⏰ 아침 약 시간이에요</span>
+    <small>눌러서 복용 체크 ✓</small>
+  </button>
 
   <div class="tabs" id="profileTabs">
     <button class="tab active" type="button" data-p="me">🙋 나</button>
@@ -349,7 +658,10 @@
     <section class="card">
       <h2 class="sec-title">
         <span>💊 오늘 약 복용</span>
-        <span id="medCount" style="font-size:13px; color:var(--teal); font-family:'Pretendard';">0 / 3 완료</span>
+        <span class="med-head-right">
+          <span id="medCount" style="font-size:13px; color:var(--teal); font-family:'Pretendard';">0 / 3 완료</span>
+          <button class="icon-btn" id="alertSetBtn" type="button" aria-label="약 시간 알림 설정">⏰</button>
+        </span>
       </h2>
       <div class="med-list">
         <button class="med-btn" type="button" data-slot="morning">
@@ -357,14 +669,15 @@
           <span class="med-status">미복용</span>
         </button>
         <button class="med-btn" type="button" data-slot="lunch">
-          <span class="med-chk"></span><span>☀️ 점심 약</span></span>
+          <span class="med-left"><span class="med-chk"></span><span>☀️ 점심 약</span></span>
           <span class="med-status">미복용</span>
         </button>
         <button class="med-btn" type="button" data-slot="dinner">
-          <span class="med-chk"></span><span>🌙 저녁 약</span></span>
+          <span class="med-left"><span class="med-chk"></span><span>🌙 저녁 약</span></span>
           <span class="med-status">미복용</span>
         </button>
       </div>
+      <div class="next-line" id="nextLine">⏰ 다음 알림 · <b>아침 08:00</b></div>
     </section>
 
     <section class="card">
@@ -391,6 +704,12 @@
     </section>
   </div>
 
+  <section class="card share-card">
+    <h2 class="sec-title"><span>📤 오늘 현황, 자녀에게 1초 공유</span></h2>
+    <p class="share-sub">버튼 한 번이면 요약 문구와 인증샷 카드가 만들어져요.</p>
+    <button class="share-btn" id="shareOpenBtn" type="button">📤 오늘 현황 보내기</button>
+  </section>
+
   <section class="card" style="margin-top:14px;">
     <h2 class="sec-title">
       <span>📅 최근 7일 달성 기록</span>
@@ -403,16 +722,84 @@
   </section>
 </div>
 
+<!-- 약 시간 알림 설정 시트 -->
+<div class="sheet-backdrop" id="alertSheet">
+  <div class="sheet" role="dialog" aria-label="약 시간 알림 설정">
+    <div class="sheet-head">
+      <div class="sheet-title">⏰ 약 먹을 시간 알림</div>
+      <button class="sheet-close" type="button" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-note">시간을 정해두면 그 시간에 앱이 알려드려요. 알림을 누르면 바로 복용 체크도 돼요.</p>
+
+    <div class="time-row">
+      <div class="time-lbl">🌅 아침 약<small>하루 첫 복용</small></div>
+      <input type="time" id="timeMorning" value="08:00">
+    </div>
+    <div class="time-row">
+      <div class="time-lbl">☀️ 점심 약<small>점심 후</small></div>
+      <input type="time" id="timeLunch" value="12:30">
+    </div>
+    <div class="time-row">
+      <div class="time-lbl">🌙 저녁 약<small>저녁 후</small></div>
+      <input type="time" id="timeDinner" value="19:00">
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-txt">약 시간 알림 받기<small id="toggleSub">정한 시간에 화면으로 알려드려요</small></div>
+      <button class="switch on" id="alertSwitch" type="button" role="switch" aria-checked="true" aria-label="약 시간 알림 받기"></button>
+    </div>
+
+    <button class="primary-btn" id="saveTimesBtn" type="button">저장하기</button>
+    <button class="ghost-btn" id="webNotiBtn" type="button">🔔 브라우저 알림 허용하기</button>
+  </div>
+</div>
+
+<!-- 자녀에게 공유 시트 -->
+<div class="sheet-backdrop" id="shareSheet">
+  <div class="sheet" role="dialog" aria-label="오늘 현황 공유">
+    <div class="sheet-head">
+      <div class="sheet-title">📤 오늘 현황 보내기</div>
+      <button class="sheet-close" type="button" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <p class="sheet-note" id="shareNote">요약 문구를 복사하거나 인증샷 카드를 저장해서 보내세요.</p>
+
+    <img class="card-preview" id="cardPreview" alt="오늘 복용 현황 인증샷 카드">
+
+    <div class="share-actions">
+      <button class="primary-btn" id="copyBtn" type="button">📋 문구 복사</button>
+      <button class="ghost-btn" id="saveImgBtn" type="button">🖼 이미지 저장</button>
+    </div>
+    <button class="ghost-btn" id="shareApiBtn" type="button" style="display:none;">📤 카톡·문자로 바로 보내기</button>
+
+    <div class="summary-text" id="summaryText"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
 (function() {
-  const PROFILES = [
-    { id: "me", label: "🙋 나" },
-    { id: "mom", label: "👩 어머니" },
-    { id: "dad", label: "👴 아버지" }
-  ];
-  const GOAL_ML = 2000;
-  let currentProfile = sessionStorage.getItem("fh_profile") || "me";
+  "use strict";
 
+  const PROFILES = [
+    { id: "me", label: "🙋 나", short: "나" },
+    { id: "mom", label: "👩 어머니", short: "어머니" },
+    { id: "dad", label: "👴 아버지", short: "아버지" }
+  ];
+  const SLOTS = [
+    { id: "morning", label: "🌅 아침 약", short: "아침 약", emoji: "🌅" },
+    { id: "lunch", label: "☀️ 점심 약", short: "점심 약", emoji: "☀️" },
+    { id: "dinner", label: "🌙 저녁 약", short: "저녁 약", emoji: "🌙" }
+  ];
+  const DEFAULT_TIMES = { morning: "08:00", lunch: "12:30", dinner: "19:00" };
+  const GOAL_ML = 2000;
+  const TIMES_KEY = "fh_med_times";
+  const REMIND_KEY = "fh_remind_on";
+
+  let currentProfile = sessionStorage.getItem("fh_profile") || "me";
+  if (!PROFILES.some(p => p.id === currentProfile)) currentProfile = "me";
+
+  /* ── 저장 ─────────────────────────────────────────── */
   function dateKey(offsetDays) {
     const d = new Date();
     d.setDate(d.getDate() + (offsetDays || 0));
@@ -426,13 +813,16 @@
   function readDay(profile, dStr) {
     try {
       const raw = localStorage.getItem(storageKey(profile, dStr));
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const o = JSON.parse(raw);
+        if (o && typeof o === "object") return { morning: false, lunch: false, dinner: false, water: 0, ...o };
+      }
     } catch (e) {}
     return { morning: false, lunch: false, dinner: false, water: 0 };
   }
 
   function writeDay(profile, dStr, obj) {
-    localStorage.setItem(storageKey(profile, dStr), JSON.stringify(obj));
+    try { localStorage.setItem(storageKey(profile, dStr), JSON.stringify(obj)); } catch (e) {}
   }
 
   function isDayAchieved(obj) {
@@ -451,6 +841,82 @@
     return streak;
   }
 
+  function getTimes() {
+    try {
+      const raw = localStorage.getItem(TIMES_KEY);
+      if (raw) {
+        const o = JSON.parse(raw);
+        if (o && typeof o === "object") {
+          const out = { ...DEFAULT_TIMES };
+          SLOTS.forEach(s => {
+            const v = String(o[s.id] || "");
+            if (/^\d{2}:\d{2}$/.test(v)) out[s.id] = v;
+          });
+          return out;
+        }
+      }
+    } catch (e) {}
+    return { ...DEFAULT_TIMES };
+  }
+
+  function saveTimes(t) {
+    try { localStorage.setItem(TIMES_KEY, JSON.stringify(t)); } catch (e) {}
+  }
+
+  function remindersOn() {
+    return localStorage.getItem(REMIND_KEY) !== "0";
+  }
+
+  function setRemindersOn(on) {
+    try { localStorage.setItem(REMIND_KEY, on ? "1" : "0"); } catch (e) {}
+  }
+
+  /* ── 시간 계산 ─────────────────────────────────────── */
+  function minutesOf(hhmm) {
+    const parts = String(hhmm).split(":");
+    const h = Number(parts[0]) || 0;
+    const m = Number(parts[1]) || 0;
+    return Math.min(24 * 60, Math.max(0, h * 60 + m));
+  }
+
+  function nowMinutes() {
+    const d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  }
+
+  function fmt12(hhmm) {
+    const mins = minutesOf(hhmm);
+    let h = Math.floor(mins / 60);
+    const m = mins % 60;
+    const isPm = h >= 12;
+    if (h === 0) h = 12;
+    else if (h > 12) h -= 12;
+    let ampm = isPm ? "오후" : "오전";
+    return `${ampm} ${h}:${String(m).padStart(2, "0")}`;
+  }
+
+  function nextReminder(times, data) {
+    const nm = nowMinutes();
+    for (const s of SLOTS) {
+      if (minutesOf(times[s.id]) > nm && !(data && data[s.id])) {
+        return { slot: s, time: times[s.id] };
+      }
+    }
+    return { slot: SLOTS[0], time: times[SLOTS[0].id], tomorrow: true };
+  }
+
+  function dueSlot(data, times) {
+    // 시간이 지났는데 아직 안 먹은 약 중 가장 이른 것
+    const nm = nowMinutes();
+    for (const s of SLOTS) {
+      if (minutesOf(times[s.id]) <= nm && !data[s.id]) return s;
+    }
+    return null;
+  }
+
+  /* ── 화면 ─────────────────────────────────────────── */
+  const $ = id => document.getElementById(id);
+
   function render() {
     document.querySelectorAll(".tab").forEach(t => {
       t.classList.toggle("active", t.dataset.p === currentProfile);
@@ -458,9 +924,10 @@
 
     const todayStr = dateKey(0);
     const data = readDay(currentProfile, todayStr);
+    const times = getTimes();
 
     const streak = calcStreak(currentProfile);
-    document.getElementById("streakBadge").textContent = `🔥 ${streak}일 연속 달성`;
+    $("streakBadge").textContent = `🔥 ${streak}일 연속 달성`;
 
     let doneCnt = 0;
     document.querySelectorAll(".med-btn").forEach(btn => {
@@ -469,22 +936,50 @@
       if (ok) doneCnt++;
       btn.classList.toggle("done", ok);
       btn.querySelector(".med-chk").textContent = ok ? "✓" : "";
-      btn.querySelector(".med-status").textContent = ok ? "복용 완료" : "미복용";
+      btn.querySelector(".med-status").textContent = ok
+        ? `복용 완료 · ${times[slot]}`
+        : `미복용 · ${times[slot]}`;
     });
-    document.getElementById("medCount").textContent = `${doneCnt} / 3 완료`;
+    $("medCount").textContent = `${doneCnt} / 3 완료`;
 
     const water = Number(data.water) || 0;
     const pct = Math.min(100, Math.round((water / GOAL_ML) * 100));
     const cups = Math.round(water / 250);
     const leftCups = Math.max(0, 8 - cups);
 
-    document.getElementById("cupFill").style.height = pct + "%";
-    document.getElementById("cupPct").textContent = pct + "%";
-    document.getElementById("waterMl").textContent = `${water.toLocaleString("ko-KR")}ml`;
-    document.getElementById("waterSub").textContent =
+    $("cupFill").style.height = pct + "%";
+    $("cupPct").textContent = pct + "%";
+    $("waterMl").textContent = `${water.toLocaleString("ko-KR")}ml`;
+    $("waterSub").textContent =
       leftCups > 0 ? `목표까지 ${leftCups}컵 (${(leftCups * 250).toLocaleString()}ml) 남았어요` : "오늘 물 목표 달성! 🎉";
 
-    const weekEl = document.getElementById("weekRow");
+    // 다음 알림 안내
+    const nextLine = $("nextLine");
+    if (!remindersOn()) {
+      nextLine.innerHTML = "⏰ 알림이 꺼져 있어요 · <b>⏰ 버튼으로 켜기</b>";
+    } else if (doneCnt === 3) {
+      nextLine.innerHTML = "✅ 오늘 약 3번 모두 챙겼어요";
+    } else {
+      const nx = nextReminder(times, data);
+      const prefix = nx.tomorrow ? "내일" : "다음";
+      nextLine.innerHTML = `⏰ ${prefix} 알림 · <b>${nx.slot.short} ${fmt12(nx.time)}</b>`;
+    }
+
+    // 알림 배너
+    const due = remindersOn() ? dueSlot(data, times) : null;
+    const banner = $("remindBanner");
+    if (due) {
+      banner.classList.add("show");
+      banner.dataset.slot = due.id;
+      $("remindText").textContent = `⏰ ${due.emoji} ${due.short} 시간이에요 (${fmt12(times[due.id])})`;
+      maybeNotify(due, times[due.id]);
+    } else {
+      banner.classList.remove("show");
+      banner.dataset.slot = "";
+    }
+
+    // 최근 7일
+    const weekEl = $("weekRow");
     const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
     let weekHtml = "";
     for (let i = -6; i <= 0; i++) {
@@ -503,7 +998,8 @@
     }
     weekEl.innerHTML = weekHtml;
 
-    const famEl = document.getElementById("familySummary");
+    // 가족 현황
+    const famEl = $("familySummary");
     famEl.innerHTML = PROFILES.map(p => {
       const d = readDay(p.id, todayStr);
       const m = (d.morning ? 1 : 0) + (d.lunch ? 1 : 0) + (d.dinner ? 1 : 0);
@@ -516,7 +1012,377 @@
     }).join("");
   }
 
-  document.getElementById("profileTabs").addEventListener("click", e => {
+  /* ── 알림 ─────────────────────────────────────────── */
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function bridge() {
+    if (window.AppBridge && typeof window.AppBridge.scheduleReminders === "function") return window.AppBridge;
+    if (window.PiggyBridge && typeof window.PiggyBridge.scheduleReminders === "function") return window.PiggyBridge;
+    return null;
+  }
+
+  function syncAndroidReminders(times) {
+    const b = bridge();
+    if (!b) return;
+    try {
+      if (!remindersOn()) {
+        if (typeof b.cancelReminders === "function") b.cancelReminders();
+        return;
+      }
+      const payload = SLOTS.map(s => ({
+        slot: s.id,
+        hour: Math.floor(minutesOf(times[s.id]) / 60),
+        minute: minutesOf(times[s.id]) % 60,
+        title: `💊 ${s.short} 시간이에요`,
+        body: "약 드실 시간이에요. 눌러서 복용 체크 하세요."
+      }));
+      b.scheduleReminders(JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function maybeNotify(slot, time) {
+    // 같은 날 같은 약에 대해 한 번만
+    const key = `fh_notified_${dateKey(0)}_${currentProfile}_${slot.id}`;
+    if (localStorage.getItem(key) === "1") return;
+    // 안드로이드 네이티브 알림이 있으면 웹 알림은 생략
+    if (bridge()) { try { localStorage.setItem(key, "1"); } catch (e) {} return; }
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    try {
+      new Notification(`💊 ${slot.short} 시간이에요 (${fmt12(time)})`, {
+        body: "약 드실 시간이에요. 앱에서 복용 체크 하세요.",
+        tag: key
+      });
+      localStorage.setItem(key, "1");
+    } catch (e) {}
+  }
+
+  function askWebNotifications() {
+    if (typeof Notification === "undefined") {
+      toast("이 기기에서는 브라우저 알림을 쓸 수 없어요");
+      return;
+    }
+    if (Notification.permission === "granted") {
+      toast("이미 브라우저 알림이 켜져 있어요");
+      return;
+    }
+    try {
+      Notification.requestPermission().then(p => {
+        toast(p === "granted" ? "🔔 알림을 켰어요" : "알림이 허용되지 않았어요");
+      }).catch(() => toast("알림을 켜지 못했어요"));
+    } catch (e) {
+      toast("알림을 켜지 못했어요");
+    }
+  }
+
+  /* ── 공유 문구 / 카드 ──────────────────────────────── */
+  function summaryLines(profileId) {
+    const p = PROFILES.find(x => x.id === profileId) || PROFILES[0];
+    const d = readDay(profileId, dateKey(0));
+    const times = getTimes();
+    const done = SLOTS.filter(s => d[s.id]).length;
+    const water = Number(d.water) || 0;
+    const cups = Math.round(water / 250);
+    const streak = calcStreak(profileId);
+    const now = new Date();
+    const dateStr = `${now.getMonth() + 1}월 ${now.getDate()}일`;
+    const dayName = ["일", "월", "화", "수", "목", "금", "토"][now.getDay()];
+
+    const lines = [];
+    lines.push(`[우리 가족 건강관리] ${dateStr} (${dayName}) · ${p.short}`);
+    SLOTS.forEach(s => {
+      lines.push(`💊 ${s.short} ${d[s.id] ? "✅ 복용" : "⬜ 아직"} (${times[s.id]})`);
+    });
+    lines.push(`💧 물 ${cups}잔 (${water.toLocaleString("ko-KR")}ml)`);
+    lines.push(`🔥 연속 ${streak}일 달성`);
+    if (done === 3) lines.push("오늘 약 3번 모두 챙겼어요 👍");
+    else lines.push(`오늘 약 ${done}/3 챙겼어요`);
+    return lines.join("\n");
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  function drawCard(profileId) {
+    const S = 1080;
+    const canvas = document.createElement("canvas");
+    canvas.width = S;
+    canvas.height = S;
+    const ctx = canvas.getContext("2d");
+
+    const p = PROFILES.find(x => x.id === profileId) || PROFILES[0];
+    const d = readDay(profileId, dateKey(0));
+    const times = getTimes();
+    const streak = calcStreak(profileId);
+    const water = Number(d.water) || 0;
+    const cups = Math.round(water / 250);
+    const now = new Date();
+    const dateStr = `${now.getMonth() + 1}월 ${now.getDate()}일`;
+    const dayName = ["일", "월", "화", "수", "목", "금", "토"][now.getDay()];
+    const done = SLOTS.filter(s => d[s.id]).length;
+
+    // 배경
+    const bg = ctx.createLinearGradient(0, 0, S, S);
+    bg.addColorStop(0, "#EAF5FD");
+    bg.addColorStop(0.55, "#DCEBF9");
+    bg.addColorStop(1, "#C7E2F7");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, S, S);
+
+    // 위쪽 장식 원
+    ctx.fillStyle = "rgba(2,132,199,0.08)";
+    ctx.beginPath();
+    ctx.arc(940, 90, 230, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(13,148,136,0.07)";
+    ctx.beginPath();
+    ctx.arc(90, 990, 200, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 메인 카드
+    ctx.save();
+    ctx.shadowColor = "rgba(2,84,140,0.18)";
+    ctx.shadowBlur = 40;
+    ctx.shadowOffsetY = 16;
+    ctx.fillStyle = "#FFFFFF";
+    roundRect(ctx, 64, 72, 952, 936, 56);
+    ctx.fill();
+    ctx.restore();
+
+    // 상단 워드마크
+    ctx.fillStyle = "#0284C7";
+    ctx.font = "800 40px 'Jua','Pretendard',sans-serif";
+    ctx.fillText("💊 우리 가족 건강관리", 116, 168);
+
+    // 날짜
+    ctx.fillStyle = "#142230";
+    ctx.font = "800 66px 'Pretendard',sans-serif";
+    ctx.fillText(`${dateStr} (${dayName})`, 116, 268);
+
+    // 프로필 pill
+    const pillText = p.short;
+    ctx.font = "800 38px 'Pretendard',sans-serif";
+    const pillW = ctx.measureText(pillText).width + 62;
+    ctx.fillStyle = "#E0F2FE";
+    roundRect(ctx, 116, 300, pillW, 66, 33);
+    ctx.fill();
+    ctx.fillStyle = "#0369A1";
+    ctx.fillText(pillText, 147, 347);
+
+    // 연속 일수
+    const streakText = `🔥 연속 ${streak}일`;
+    ctx.font = "800 38px 'Pretendard',sans-serif";
+    const stW = ctx.measureText(streakText).width + 62;
+    ctx.fillStyle = "#FFEDD5";
+    roundRect(ctx, 952 - stW, 300, stW, 66, 33);
+    ctx.fill();
+    ctx.fillStyle = "#C2410C";
+    ctx.fillText(streakText, 952 - stW + 31, 347);
+
+    // 약 3줄
+    let y = 424;
+    SLOTS.forEach(s => {
+      const ok = Boolean(d[s.id]);
+      ctx.fillStyle = ok ? "#CCFBF1" : "#F1F5F9";
+      roundRect(ctx, 116, y, 848, 118, 30);
+      ctx.fill();
+
+      // 체크 동그라미
+      ctx.beginPath();
+      ctx.arc(180, y + 59, 32, 0, Math.PI * 2);
+      ctx.fillStyle = ok ? "#0D9488" : "#FFFFFF";
+      ctx.fill();
+      ctx.strokeStyle = ok ? "#0D9488" : "#CBD5E1";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      if (ok) {
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = 7;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(166, y + 60);
+        ctx.lineTo(177, y + 72);
+        ctx.lineTo(196, y + 46);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#142230";
+      ctx.font = "800 44px 'Pretendard',sans-serif";
+      ctx.fillText(s.short, 238, y + 76);
+
+      ctx.fillStyle = ok ? "#0D9488" : "#7A8B9C";
+      ctx.font = "800 36px 'Pretendard',sans-serif";
+      const right = ok ? "복용 완료" : "아직";
+      const rw = ctx.measureText(right).width;
+      ctx.fillText(right, 932 - rw, y + 70);
+
+      ctx.fillStyle = "#7A8B9C";
+      ctx.font = "600 26px 'Pretendard',sans-serif";
+      const tw = ctx.measureText(times[s.id]).width;
+      ctx.fillText(times[s.id], 932 - tw, y + 100);
+
+      y += 136;
+    });
+
+    // 물 / 달성 박스
+    ctx.fillStyle = "#F5F9FD";
+    roundRect(ctx, 116, 838, 416, 112, 28);
+    ctx.fill();
+    ctx.fillStyle = "#7A8B9C";
+    ctx.font = "700 26px 'Pretendard',sans-serif";
+    ctx.fillText("물 마시기", 148, 878);
+    ctx.fillStyle = "#0369A1";
+    ctx.font = "800 40px 'JetBrains Mono','Pretendard',monospace";
+    ctx.fillText(`${cups}잔 · ${water}ml`, 148, 926);
+
+    ctx.fillStyle = done === 3 ? "#0D9488" : "#64748B";
+    roundRect(ctx, 548, 838, 416, 112, 28);
+    ctx.fill();
+    ctx.fillStyle = done === 3 ? "#FFFFFF" : "#FFFFFF";
+    ctx.font = "700 26px 'Pretendard',sans-serif";
+    ctx.fillText(done === 3 ? "오늘 약 3번 모두 완료" : `오늘 약 ${done}/3 챙김`, 580, 878);
+    ctx.font = "800 40px 'Pretendard',sans-serif";
+    ctx.fillText(done === 3 ? "👍 잘 챙겼어요" : "조금만 더!", 580, 926);
+
+    // 푸터
+    ctx.fillStyle = "#6B8298";
+    ctx.font = "600 28px 'Pretendard',sans-serif";
+    const foot = "우리 가족 건강관리 · 매일 챙기는 하루";
+    const fw = ctx.measureText(foot).width;
+    ctx.fillText(foot, (S - fw) / 2, 984);
+
+    return canvas;
+  }
+
+  function openSheet(id) {
+    $(id).classList.add("show");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeSheet(id) {
+    $(id).classList.remove("show");
+    document.body.style.overflow = "";
+  }
+
+  let currentCardCanvas = null;
+  let currentSummary = "";
+
+  function openShareSheet() {
+    const canvas = drawCard(currentProfile);
+    currentCardCanvas = canvas;
+    currentSummary = summaryLines(currentProfile);
+    const img = $("cardPreview");
+    try {
+      img.src = canvas.toDataURL("image/png");
+    } catch (e) {}
+    $("summaryText").textContent = currentSummary;
+    $("shareApiBtn").style.display = (typeof navigator.share === "function") ? "block" : "none";
+    openSheet("shareSheet");
+  }
+
+  function copySummary() {
+    const text = currentSummary || summaryLines(currentProfile);
+    const done = () => toast("📋 문구를 복사했어요");
+    const fallback = () => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) done(); else toast("복사가 안 되면 문구를 길게 눌러 복사하세요");
+      } catch (e) {
+        toast("복사가 안 되면 문구를 길게 눌러 복사하세요");
+      }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function saveCardImage() {
+    const canvas = currentCardCanvas || drawCard(currentProfile);
+    let dataUrl = "";
+    try { dataUrl = canvas.toDataURL("image/png"); } catch (e) {}
+    if (!dataUrl) { toast("이미지를 만들지 못했어요"); return; }
+
+    const name = `건강관리_${dateKey(0)}.png`;
+    const b = bridge();
+    if (b && typeof b.saveImageTo === "function") {
+      const res = String(b.saveImageTo(dataUrl, name, "우리 가족 건강관리") || "");
+      if (res.indexOf("ok") === 0) { toast("🖼 갤러리에 저장했어요"); return; }
+    } else if (b && typeof b.saveImage === "function") {
+      const res = String(b.saveImage(dataUrl, name) || "");
+      if (res.indexOf("ok") === 0) { toast("🖼 갤러리에 저장했어요"); return; }
+    }
+
+    // 브라우저: Blob 다운로드
+    try {
+      const bin = atob(dataUrl.split(",")[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      const blob = new Blob([arr], { type: "image/png" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast("🖼 이미지를 저장했어요");
+    } catch (e) {
+      toast("저장이 안 되면 이미지를 길게 눌러 저장하세요");
+    }
+  }
+
+  function shareCard() {
+    const canvas = currentCardCanvas || drawCard(currentProfile);
+    try {
+      canvas.toBlob(blob => {
+        if (!blob || !navigator.share) { copySummary(); return; }
+        const file = new File([blob], `건강관리_${dateKey(0)}.png`, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({
+            files: [file],
+            text: currentSummary || summaryLines(currentProfile)
+          }).catch(() => {});
+        } else {
+          navigator.share({ text: currentSummary || summaryLines(currentProfile) }).catch(() => {});
+        }
+      }, "image/png");
+    } catch (e) {
+      copySummary();
+    }
+  }
+
+  /* ── 이벤트 ───────────────────────────────────────── */
+  $("profileTabs").addEventListener("click", e => {
     const tab = e.target.closest(".tab");
     if (!tab) return;
     currentProfile = tab.dataset.p;
@@ -534,7 +1400,7 @@
     });
   });
 
-  document.getElementById("drinkBtn").addEventListener("click", () => {
+  $("drinkBtn").addEventListener("click", () => {
     const dStr = dateKey(0);
     const data = readDay(currentProfile, dStr);
     data.water = (Number(data.water) || 0) + 250;
@@ -542,7 +1408,7 @@
     render();
   });
 
-  document.getElementById("undoWaterBtn").addEventListener("click", () => {
+  $("undoWaterBtn").addEventListener("click", () => {
     const dStr = dateKey(0);
     const data = readDay(currentProfile, dStr);
     data.water = Math.max(0, (Number(data.water) || 0) - 250);
@@ -550,7 +1416,101 @@
     render();
   });
 
+  $("remindBanner").addEventListener("click", () => {
+    const slot = $("remindBanner").dataset.slot;
+    if (!slot) return;
+    const dStr = dateKey(0);
+    const data = readDay(currentProfile, dStr);
+    data[slot] = true;
+    writeDay(currentProfile, dStr, data);
+    render();
+    const s = SLOTS.find(x => x.id === slot);
+    toast(`✓ ${s ? s.short : "약"} 복용 완료로 체크했어요`);
+  });
+
+  // 알림 설정
+  $("alertSetBtn").addEventListener("click", () => {
+    const t = getTimes();
+    $("timeMorning").value = t.morning;
+    $("timeLunch").value = t.lunch;
+    $("timeDinner").value = t.dinner;
+    $("alertSwitch").classList.toggle("on", remindersOn());
+    $("alertSwitch").setAttribute("aria-checked", remindersOn() ? "true" : "false");
+    openSheet("alertSheet");
+  });
+
+  $("alertSwitch").addEventListener("click", () => {
+    const on = !$("alertSwitch").classList.contains("on");
+    $("alertSwitch").classList.toggle("on", on);
+    $("alertSwitch").setAttribute("aria-checked", on ? "true" : "false");
+  });
+
+  $("saveTimesBtn").addEventListener("click", () => {
+    const t = {
+      morning: $("timeMorning").value || DEFAULT_TIMES.morning,
+      lunch: $("timeLunch").value || DEFAULT_TIMES.lunch,
+      dinner: $("timeDinner").value || DEFAULT_TIMES.dinner
+    };
+    saveTimes(t);
+    setRemindersOn($("alertSwitch").classList.contains("on"));
+    closeSheet("alertSheet");
+    render();
+    syncAndroidReminders(t);
+    toast("⏰ 약 시간 알림을 저장했어요");
+  });
+
+  $("webNotiBtn").addEventListener("click", askWebNotifications);
+
+  $("shareOpenBtn").addEventListener("click", openShareSheet);
+  $("copyBtn").addEventListener("click", copySummary);
+  $("saveImgBtn").addEventListener("click", saveCardImage);
+  $("shareApiBtn").addEventListener("click", shareCard);
+
+  document.querySelectorAll(".sheet-backdrop").forEach(bd => {
+    bd.addEventListener("click", e => {
+      if (e.target === bd) closeSheet(bd.id);
+    });
+  });
+  document.querySelectorAll("[data-close]").forEach(b => {
+    b.addEventListener("click", () => {
+      const bd = b.closest(".sheet-backdrop");
+      if (bd) closeSheet(bd.id);
+    });
+  });
+
+  // 1분마다 시간 확인 (배너·다음 알림 갱신)
+  setInterval(() => {
+    const data = readDay(currentProfile, dateKey(0));
+    const times = getTimes();
+    const due = remindersOn() ? dueSlot(data, times) : null;
+    const banner = $("remindBanner");
+    if (due) {
+      banner.classList.add("show");
+      banner.dataset.slot = due.id;
+      $("remindText").textContent = `⏰ ${due.emoji} ${due.short} 시간이에요 (${fmt12(times[due.id])})`;
+      maybeNotify(due, times[due.id]);
+    } else {
+      banner.classList.remove("show");
+      banner.dataset.slot = "";
+    }
+    if (remindersOn()) {
+      const doneAll = SLOTS.every(s => data[s.id]);
+      if (doneAll) {
+        $("nextLine").innerHTML = "✅ 오늘 약 3번 모두 챙겼어요";
+      } else {
+        const nx = nextReminder(times, data);
+        const prefix = nx.tomorrow ? "내일" : "다음";
+        $("nextLine").innerHTML = `⏰ ${prefix} 알림 · <b>${nx.slot.short} ${fmt12(nx.time)}</b>`;
+      }
+    }
+  }, 60000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") render();
+  });
+
   render();
+  syncAndroidReminders(getTimes());
 })();
 </script>
 <script>
